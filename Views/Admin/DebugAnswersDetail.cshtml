@@ -1,0 +1,228 @@
+@model RNT.Comunicacao.Models.ViewModels.AnswersDetailViewModel
+@{
+    ViewData["Title"] = "Debug - Detalhes das Respostas";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2>Debug - Detalhes das Respostas</h2>
+            <hr />
+        </div>
+    </div>
+    
+    <!-- Resumo -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Resumo</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="text-center">
+                                <h3>@Model.TotalUsers</h3>
+                                <p class="mb-0">Usuários</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="text-center">
+                                <h3>@Model.TotalSurveys</h3>
+                                <p class="mb-0">Pesquisas</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="text-center">
+                                <h3>@Model.TotalQuestions</h3>
+                                <p class="mb-0">Questões</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3>@Model.TotalSubmissions</h3>
+                                <p class="mb-0">Submissões</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3>@Model.TotalAnswers</h3>
+                                <p class="mb-0">Respostas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Questões -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Questões da Pesquisa</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Texto</th>
+                                    <th>Tipo</th>
+                                    <th>Ordem</th>
+                                    <th>Obrigatória</th>
+                                    <th>Respostas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var question in Model.Questions)
+                                {
+                                    <tr>
+                                        <td>@question.QuestionId</td>
+                                        <td>@question.QuestionText</td>
+                                        <td>@question.QuestionType</td>
+                                        <td>@question.QuestionOrder</td>
+                                        <td>@(question.IsRequired ? "Sim" : "Não")</td>
+                                        <td>@Model.AnswersByQuestion.GetValueOrDefault(question.QuestionId, 0)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Análise por Tipo de Questão -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Análise por Tipo de Questão</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Total de Questões</th>
+                                    <th>Total de Respostas</th>
+                                    <th>Respostas com Rating</th>
+                                    <th>Respostas com Comentário</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var analysis in Model.AnalysisByType)
+                                {
+                                    <tr>
+                                        <td>@analysis.Key</td>
+                                        <td>@analysis.Value.TotalQuestions</td>
+                                        <td>@analysis.Value.TotalAnswers</td>
+                                        <td>@analysis.Value.RatingAnswers</td>
+                                        <td>@analysis.Value.CommentAnswers</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Amostra de Respostas -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Amostra de Respostas Recentes</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.SampleAnswers.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Submissão</th>
+                                        <th>Questão</th>
+                                        <th>Tipo</th>
+                                        <th>Rating</th>
+                                        <th>Comentário</th>
+                                        <th>Data</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var answer in Model.SampleAnswers)
+                                    {
+                                        <tr>
+                                            <td>@answer.AnswerId</td>
+                                            <td>@answer.SubmissionId</td>
+                                            <td>@answer.Question?.QuestionText</td>
+                                            <td>@answer.Question?.QuestionType</td>
+                                            <td>@(answer.Rating?.ToString() ?? "-")</td>
+                                            <td>@(answer.Comment ?? "-")</td>
+                                            <td>@answer.Submission?.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">Nenhuma resposta encontrada.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Submissões Recentes -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Submissões Recentes</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentSubmissions.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Pesquisa</th>
+                                        <th>Respostas</th>
+                                        <th>Data</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var submission in Model.RecentSubmissions)
+                                    {
+                                        <tr>
+                                            <td>@submission.SubmissionId</td>
+                                            <td>@submission.Survey?.Title</td>
+                                            <td>@submission.Answers.Count</td>
+                                            <td>@submission.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">Nenhuma submissão encontrada.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

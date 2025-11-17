@@ -1,0 +1,546 @@
+@model RNT.Comunicacao.Models.ViewModels.AdminDashboardViewModel
+@using System.Web
+@{
+    ViewData["Title"] = "Painel Administrativo";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2>Painel Administrativo - Pesquisa de Satisfação</h2>
+            <hr />
+        </div>
+    </div>
+    
+    <!-- KPIs Principais -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white @(Model.AverageSatisfaction >= 7 ? "bg-success" : Model.AverageSatisfaction >= 5 ? "bg-warning" : "bg-danger")">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Satisfação Média</h6>
+                    <h3>@Model.AverageSatisfaction.ToString("F1")</h3>
+                    <small>de 10</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Total de Respostas</h6>
+                    <h3>@Model.TotalSubmissions</h3>
+                    <small>respostas</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Tempo Médio</h6>
+                    <h3>@Model.AverageCompletionTime.ToString("F1")</h3>
+                    <small>minutos</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Canal Mais Usado</h6>
+                    <h3>@(string.IsNullOrEmpty(Model.MostUsedChannel) ? "N/A" : Model.MostUsedChannel)</h3>
+                    <small>pelos colaboradores</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Alertas -->
+    @if (Model.Alerts.Any())
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert alert-warning">
+                    <h5>⚠️ Alertas Importantes</h5>
+                    <ul class="mb-0">
+                        @foreach (var alert in Model.Alerts)
+                        {
+                            <li>@alert</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    }
+    
+    <!-- Dados Demográficos -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Direcção / Gabinete / Região</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="departmentChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Cargo/Função</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="positionChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Tempo na RNT</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="timeAtRNTChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Canais de Comunicação -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Canais Utilizados</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="channelUsageChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Eficácia dos Canais</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="channelEffectivenessChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Qualidade do Conteúdo -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Clareza das Informações</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="clarityChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Relevância do Conteúdo</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="relevanceChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Tom das Mensagens</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="toneChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Frequência e Resposta -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Frequência das Comunicações</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="frequencyChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Tempo de Resposta</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="responseTimeChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Satisfação Geral -->
+    <div class="row mb-4">
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Satisfação Geral (1-10)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="satisfactionChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Textos Abertos -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Pontos Fortes</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.StrongPoints.Any())
+                    {
+                        <ul class="list-group">
+                            @foreach (var point in Model.StrongPoints.Take(10))
+                            {
+                                <li class="list-group-item">@point</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Nenhum ponto forte registrado.</p>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Sugestões de Melhoria</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Suggestions.Any())
+                    {
+                        <ul class="list-group">
+                            @foreach (var suggestion in Model.Suggestions.Take(10))
+                            {
+                                <li class="list-group-item">@suggestion</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Nenhuma sugestão registrada.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Função para codificar strings para JavaScript
+        function encodeJsString(str) {
+            return str.replace(/'/g, "\'").replace(/"/g, "\"");
+        }
+        
+        // Configuração padrão para gráficos de pizza
+        const pieChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right'
+                }
+            }
+        };
+        
+        // Configuração padrão para gráficos de barras horizontais
+        const horizontalBarOptions = {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        };
+        
+        // Configuração padrão para gráficos de barras verticais
+        const verticalBarOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        };
+        
+        // Gráfico de Departamento
+        const departmentCtx = document.getElementById('departmentChart').getContext('2d');
+        const departmentChart = new Chart(departmentCtx, {
+            type: 'pie',
+            data: {
+                labels: [@foreach (var item in Model.SubmissionsByDepartment.Keys) { <text>'@Html.Raw(HttpUtility.JavaScriptStringEncode(item))',</text> }],
+                datasets: [{
+                    data: [@foreach (var item in Model.SubmissionsByDepartment.Values) { <text>@item,</text> }],
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.7)',
+                        'rgba(54, 162, 235, 0.7)',
+                        'rgba(255, 205, 86, 0.7)',
+                        'rgba(75, 192, 192, 0.7)',
+                        'rgba(153, 102, 255, 0.7)',
+                        'rgba(255, 159, 64, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 205, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: pieChartOptions
+        });
+        
+        // Gráfico de Cargo
+        const positionCtx = document.getElementById('positionChart').getContext('2d');
+        const positionChart = new Chart(positionCtx, {
+            type: 'pie',
+            data: {
+                labels: [@foreach (var item in Model.SubmissionsByPosition.Keys) { <text>'@Html.Raw(HttpUtility.JavaScriptStringEncode(item))',</text> }],
+                datasets: [{
+                    data: [@foreach (var item in Model.SubmissionsByPosition.Values) { <text>@item,</text> }],
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.7)',
+                        'rgba(54, 162, 235, 0.7)',
+                        'rgba(255, 205, 86, 0.7)',
+                        'rgba(75, 192, 192, 0.7)',
+                        'rgba(153, 102, 255, 0.7)',
+                        'rgba(255, 159, 64, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 205, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: pieChartOptions
+        });
+        
+        // Gráfico de Tempo na RNT
+        const timeAtRNTCtx = document.getElementById('timeAtRNTChart').getContext('2d');
+        const timeAtRNTChart = new Chart(timeAtRNTCtx, {
+            type: 'pie',
+            data: {
+                labels: [@foreach (var item in Model.SubmissionsByTimeAtRNT.Keys) { <text>'@Html.Raw(HttpUtility.JavaScriptStringEncode(item))',</text> }],
+                datasets: [{
+                    data: [@foreach (var item in Model.SubmissionsByTimeAtRNT.Values) { <text>@item,</text> }],
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.7)',
+                        'rgba(54, 162, 235, 0.7)',
+                        'rgba(255, 205, 86, 0.7)',
+                        'rgba(75, 192, 192, 0.7)',
+                        'rgba(153, 102, 255, 0.7)',
+                        'rgba(255, 159, 64, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 205, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: pieChartOptions
+        });
+        
+        // Gráfico de Uso de Canais
+        const channelUsageCtx = document.getElementById('channelUsageChart').getContext('2d');
+        const channelUsageChart = new Chart(channelUsageCtx, {
+            type: 'bar',
+            data: {
+                labels: [@foreach (var item in Model.ChannelUsage.Keys) { <text>'@Html.Raw(HttpUtility.JavaScriptStringEncode(item))',</text> }],
+                datasets: [{
+                    label: 'Número de Usuários',
+                    data: [@foreach (var item in Model.ChannelUsage.Values) { <text>@item,</text> }],
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: horizontalBarOptions
+        });
+        
+        // Gráfico de Eficácia dos Canais
+        const channelEffectivenessCtx = document.getElementById('channelEffectivenessChart').getContext('2d');
+        const channelEffectivenessChart = new Chart(channelEffectivenessCtx, {
+            type: 'bar',
+            data: {
+                labels: [@foreach (var item in Model.ChannelEffectiveness.Keys) { <text>'@Html.Raw(HttpUtility.JavaScriptStringEncode(item))',</text> }],
+                datasets: [{
+                    label: 'Número de Respostas',
+                    data: [@foreach (var item in Model.ChannelEffectiveness.Values) { <text>@item,</text> }],
+                    backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: horizontalBarOptions
+        });
+        
+        // Gráfico de Clareza
+        const clarityCtx = document.getElementById('clarityChart').getContext('2d');
+        const clarityChart = new Chart(clarityCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Ineficazes', 'Pouco eficazes', 'Sem opinião', 'Eficazes', 'Muito eficazes'],
+                datasets: [{
+                    label: 'Número de Respostas',
+                    data: [@for (int i = 1; i <= 5; i++) { <text>@(Model.ClarityRatings.ContainsKey(i) ? Model.ClarityRatings[i] : 0),</text> }],
+                    backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: horizontalBarOptions
+        });
+        
+        // Gráfico de Relevância
+        const relevanceCtx = document.getElementById('relevanceChart').getContext('2d');
+        const relevanceChart = new Chart(relevanceCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Discordo totalmente', 'Discordo parcialmente', 'Neutro', 'Concordo parcialmente', 'Concordo totalmente'],
+                datasets: [{
+                    label: 'Número de Respostas',
+                    data: [@for (int i = 1; i <= 5; i++) { <text>@(Model.RelevanceRatings.ContainsKey(i) ? Model.RelevanceRatings[i] : 0),</text> }],
+                    backgroundColor: 'rgba(153, 102, 255, 0.7)',
+                    borderColor: 'rgba(153, 102, 255, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: horizontalBarOptions
+        });
+        
+        // Gráfico de Tom
+        const toneCtx = document.getElementById('toneChart').getContext('2d');
+        const toneChart = new Chart(toneCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Discordo totalmente', 'Discordo parcialmente', 'Neutro', 'Concordo parcialmente', 'Concordo totalmente'],
+                datasets: [{
+                    label: 'Número de Respostas',
+                    data: [@for (int i = 1; i <= 5; i++) { <text>@(Model.ToneRatings.ContainsKey(i) ? Model.ToneRatings[i] : 0),</text> }],
+                    backgroundColor: 'rgba(255, 205, 86, 0.7)',
+                    borderColor: 'rgba(255, 205, 86, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: horizontalBarOptions
+        });
+        
+        // Gráfico de Frequência
+        const frequencyCtx = document.getElementById('frequencyChart').getContext('2d');
+        const frequencyChart = new Chart(frequencyCtx, {
+            type: 'bar',
+            data: {
+                labels: [@foreach (var item in Model.CommunicationFrequency.Keys) { <text>'@Html.Raw(HttpUtility.JavaScriptStringEncode(item))',</text> }],
+                datasets: [{
+                    label: 'Número de Respostas',
+                    data: [@foreach (var item in Model.CommunicationFrequency.Values) { <text>@item,</text> }],
+                    backgroundColor: 'rgba(255, 159, 64, 0.7)',
+                    borderColor: 'rgba(255, 159, 64, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: horizontalBarOptions
+        });
+        
+        // Gráfico de Tempo de Resposta
+        const responseTimeCtx = document.getElementById('responseTimeChart').getContext('2d');
+        const responseTimeChart = new Chart(responseTimeCtx, {
+            type: 'bar',
+            data: {
+                labels: [@foreach (var item in Model.ResponseTime.Keys) { <text>'@Html.Raw(HttpUtility.JavaScriptStringEncode(item))',</text> }],
+                datasets: [{
+                    label: 'Número de Respostas',
+                    data: [@foreach (var item in Model.ResponseTime.Values) { <text>@item,</text> }],
+                    backgroundColor: 'rgba(199, 199, 199, 0.7)',
+                    borderColor: 'rgba(199, 199, 199, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: horizontalBarOptions
+        });
+        
+        // Gráfico de Satisfação
+        const satisfactionCtx = document.getElementById('satisfactionChart').getContext('2d');
+        const satisfactionChart = new Chart(satisfactionCtx, {
+            type: 'bar',
+            data: {
+                labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+                datasets: [{
+                    label: 'Número de Respostas',
+                    data: [@for (int i = 1; i <= 10; i++) { <text>@(Model.SatisfactionDistribution.ContainsKey(i) ? Model.SatisfactionDistribution[i] : 0),</text> }],
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: verticalBarOptions
+        });
+    </script>
+}

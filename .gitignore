@@ -1,0 +1,72 @@
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+build/
+bld/
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Visual Studio 2015/2017 cache/options directory
+.vs/
+
+# MSTest test results
+TestResults/
+
+# NUNIT
+*.VisualState.xml
+TestResult.xml
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+build/
+bld/
+[Bb]in/
+[Oo]bj/
+
+# ASP.NET Core
+.project
+*.csproj.user
+*.vspscc
+*.vssscc
+
+# Visual Studio 2017+ cache/options directory
+*.vs/
+
+# Rider
+.idea/
+
+# Mac OS
+.DS_Store
+
+# Environment files
+.env
+
+# Database files
+*.mdf
+*.ldf
+*.ndf
+
+# Logs
+*.log
+
+# User secrets
+secrets.json
+
+# Temporary files
+*.tmp
+*.temp

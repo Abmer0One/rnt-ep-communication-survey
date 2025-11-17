@@ -1,0 +1,90 @@
+@{
+    ViewData["Title"] = "Debug - Pesquisas";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">Debug - Informações das Pesquisas</h2>
+                </div>
+                <div class="card-body">
+                    <h4>Pesquisas no Banco de Dados</h4>
+                    @if (ViewBag.Surveys != null)
+                    {
+                        var surveys = ViewBag.Surveys as List<RNT.Comunicacao.Models.Survey>;
+                        if (surveys.Any())
+                        {
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Título</th>
+                                        <th>Descrição</th>
+                                        <th>Data Início</th>
+                                        <th>Data Fim</th>
+                                        <th>Ativa</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var survey in surveys)
+                                    {
+                                        <tr>
+                                            <td>@survey.SurveyId</td>
+                                            <td>@survey.Title</td>
+                                            <td>@survey.Description</td>
+                                            <td>@survey.StartDate.ToString("dd/MM/yyyy")</td>
+                                            <td>@survey.EndDate.ToString("dd/MM/yyyy")</td>
+                                            <td>@(survey.IsActive ? "Sim" : "Não")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning">Nenhuma pesquisa encontrada no banco de dados.</div>
+                        }
+                    }
+                    
+                    <h4 class="mt-4">Questões da Pesquisa Ativa</h4>
+                    @if (ViewBag.Questions != null)
+                    {
+                        var questions = ViewBag.Questions as List<RNT.Comunicacao.Models.Question>;
+                        if (questions.Any())
+                        {
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Texto da Questão</th>
+                                        <th>Tipo</th>
+                                        <th>Ordem</th>
+                                        <th>Obrigatória</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var question in questions)
+                                    {
+                                        <tr>
+                                            <td>@question.QuestionId</td>
+                                            <td>@question.QuestionText</td>
+                                            <td>@question.QuestionType</td>
+                                            <td>@question.QuestionOrder</td>
+                                            <td>@(question.IsRequired ? "Sim" : "Não")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning">Nenhuma questão encontrada para a pesquisa ativa.</div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

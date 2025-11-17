@@ -1,0 +1,34 @@
+@{
+    ViewData["Title"] = "Pesquisa de Satisfação da Comunicação Interna";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">Pesquisa de Satisfação da Comunicação Interna</h2>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Message != null)
+                    {
+                        <div class="alert alert-info">@ViewBag.Message</div>
+                    }
+                    else
+                    {
+                        <div class="text-center mb-4">
+                            <img src="~/img/logo_azul.png" alt="RNT-EP Logo" class="img-fluid" style="max-height: 100px;">
+                        </div>
+                        
+                        <p class="lead">Bem-vindo à pesquisa de satisfação da comunicação interna da RNT-EP.</p>
+                        <p>Esta pesquisa tem como objectivo avaliar a eficácia dos canais de comunicação interna da nossa organização.</p>
+                        <p>Todos os dados coletados são anônimos e serão utilizados exclusivamente para fins de melhoria da comunicação interna.</p>
+                        <div class="text-center mt-4">
+                            <a href="@Url.Action("Introduction", "Public")" class="btn btn-primary btn-lg">Iniciar Pesquisa</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,100 @@
+/* Custom styles for RNT-EP Communication Survey */
+
+:root {
+    --rnt-blue: #1e3a8a;
+    --rnt-light: #f3f4f6;
+    --rnt-success: #10b981;
+    --rnt-danger: #ef4444;
+}
+
+body {
+    background-color: #f8f9fa;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    border-bottom: none;
+}
+
+.btn-primary {
+    background-color: var(--rnt-blue);
+    border-color: var(--rnt-blue);
+}
+
+.btn-primary:hover {
+    background-color: #152a65;
+    border-color: #152a65;
+}
+
+.form-control:focus {
+    border-color: var(--rnt-blue);
+    box-shadow: 0 0 0 0.2rem rgba(30, 58, 138, 0.25);
+}
+
+.likert-scale {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+}
+
+.likert-scale .form-check {
+    text-align: center;
+    flex: 1;
+}
+
+.likert-scale .form-check-input {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.likert-scale .form-check-label {
+    display: block;
+    margin-top: 5px;
+}
+
+.progress {
+    height: 20px;
+}
+
+.badge {
+    font-size: 0.8em;
+}
+
+.table th {
+    border-top: none;
+}
+
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.navbar-brand i {
+    margin-right: 10px;
+}
+
+.display-4 {
+    font-size: 2.5rem;
+}
+
+@media (max-width: 768px) {
+    .display-4 {
+        font-size: 2rem;
+    }
+    
+    .likert-scale {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .likert-scale .form-check {
+        width: 100%;
+        text-align: left;
+        margin-bottom: 10px;
+    }
+}

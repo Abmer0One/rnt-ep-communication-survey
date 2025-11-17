@@ -1,0 +1,59 @@
+@model List<RNT.Comunicacao.Models.Question>
+@{
+    ViewData["Title"] = "Debug - Questões";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2>Debug - Questões da Pesquisa</h2>
+            <hr />
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Lista de Questões</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Texto da Questão</th>
+                                        <th>Tipo</th>
+                                        <th>Ordem</th>
+                                        <th>Obrigatória</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var question in Model)
+                                    {
+                                        <tr>
+                                            <td>@question.QuestionId</td>
+                                            <td>@question.QuestionText</td>
+                                            <td>@question.QuestionType</td>
+                                            <td>@question.QuestionOrder</td>
+                                            <td>@(question.IsRequired ? "Sim" : "Não")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <p>Nenhuma questão encontrada.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

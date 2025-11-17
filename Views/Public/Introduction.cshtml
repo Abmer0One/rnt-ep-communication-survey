@@ -1,0 +1,80 @@
+@{
+    ViewData["Title"] = "Pesquisa de Satisfação da Comunicação Interna";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h2 class="mb-0">Pesquisa de Satisfação da Comunicação Interna</h2>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <img src="~/img/logo_azul.png" alt="RNT-EP Logo" class="img-fluid" style="max-height: 100px;">
+                    </div>
+                    
+                    <h4 class="text-primary mb-4">Enquadramento</h4>
+                    
+                    <p class="mb-3">
+                        No âmbito das atribuições definidas para o Gabinete de Comunicação e Relações Públicas (GCR), 
+                        conforme disposto no Ponto 4 – da Área de Relações Públicas, Alínea IV, a actividade 
+                        "Pesquisa de Satisfação dos Colaboradores" integra o Plano de Actividades do GCR, 
+                        com o seguinte objectivo: "Auscultar e recolher permanentemente a opinião do público 
+                        interno e externo em relação à gestão e oferta de serviços da Empresa, através de sondagens, 
+                        dando a conhecer regularmente os resultados ao Conselho de Administração e demais estruturas da Empresa."
+                    </p>
+                    
+                    <p class="mb-3">
+                        Nesse contexto, a Pesquisa de Satisfação da Comunicação Interna surge como uma ferramenta 
+                        estratégica para avaliar a perceção dos colaboradores sobre os canais, conteúdos, frequência 
+                        e eficácia da comunicação institucional da RNT.
+                    </p>
+                    
+                    <p class="mb-3">
+                        A realização desta pesquisa permitirá:
+                    </p>
+                    
+                    <ul class="mb-4">
+                        <li>Medir o grau de satisfação dos colaboradores com os meios e práticas de comunicação utilizados</li>
+                        <li>Identificar lacunas, ruídos ou oportunidades de melhoria</li>
+                        <li>Apoiar a tomada de decisões para o aperfeiçoamento contínuo das estratégias de comunicação interna</li>
+                        <li>Reforçar o alinhamento entre a gestão da empresa e os colaboradores</li>
+                        <li>Contribuir para a transparência e o fortalecimento da cultura organizacional</li>
+                    </ul>
+                    
+                    <p class="mb-4">
+                        O levantamento será conduzido pelo GCR, respeitando os princípios de anonimato, 
+                        confidencialidade e transparência, e os resultados serão apresentados ao Conselho 
+                        de Administração e às áreas estratégicas da empresa, conforme preconizado nas 
+                        responsabilidades atribuídas ao Gabinete.
+                    </p>
+                    
+                    <div class="alert alert-info">
+                        <h5 class="alert-heading">Importante!</h5>
+                        <p>
+                            Esta pesquisa é totalmente anónima. As suas respostas serão tratadas com confidencialidade 
+                            e serão utilizadas exclusivamente para fins de melhoria da comunicação interna da RNT-EP.
+                        </p>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        @{
+                            var activeSurvey = ViewBag.ActiveSurvey as RNT.Comunicacao.Models.Survey;
+                        }
+                        @if (activeSurvey != null)
+                        {
+                            <a href="@Url.Action("Survey", "Public", new { id = activeSurvey.SurveyId })" class="btn btn-primary btn-lg">
+                                <i class="fas fa-arrow-right"></i> Prosseguir para a Pesquisa
+                            </a>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning">Nenhuma pesquisa ativa encontrada.</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

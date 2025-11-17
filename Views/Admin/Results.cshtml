@@ -1,0 +1,195 @@
+@model List<RNT.Comunicacao.Models.SurveySubmission>
+@{
+    ViewData["Title"] = "Resultados da Pesquisa";
+    var survey = ViewBag.Survey as RNT.Comunicacao.Models.Survey;
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2>Resultados da Pesquisa: @survey?.Title</h2>
+                <div>
+                    <a href="@Url.Action("Export", "Admin", new { surveyId = survey?.SurveyId })" 
+                       class="btn btn-success">
+                        <i class="fas fa-file-excel"></i> Exportar para Excel
+                    </a>
+                    <a href="@Url.Action("Surveys", "Admin")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                </div>
+            </div>
+            <hr />
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Informações da Pesquisa</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>ID:</strong> @survey?.SurveyId</p>
+                    <p><strong>Título:</strong> @survey?.Title</p>
+                    <p><strong>Período:</strong> @survey?.StartDate.ToString("dd/MM/yyyy") - @survey?.EndDate.ToString("dd/MM/yyyy")</p>
+                    <p><strong>Total de Respostas:</strong> @Model.Count</p>
+                    <p>
+                        <strong>Status:</strong>
+                        @if (survey?.IsActive == true)
+                        {
+                            <span class="badge bg-success">Ativa</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inativa</span>
+                        }
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Últimas Respostas</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Data de Envio</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var submission in Model.Take(10))
+                                    {
+                                        <tr>
+                                            <td>@submission.SubmissionId</td>
+                                            <td>@submission.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i> Detalhes
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        @if (Model.Count > 10)
+                        {
+                            <p class="text-muted">Mostrando os 10 últimos registros de um total de @Model.Count respostas.</p>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center">
+                            <p>Nenhuma resposta registrada para esta pesquisa.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Análise Estatística</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <h6>Distribuição de Respostas por Dia</h6>
+                            <canvas id="responsesChart"></canvas>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <h6>Satisfação Geral</h6>
+                            <canvas id="satisfactionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Prepare data for charts
+        // Responses by date (simplified - showing last 7 days)
+        const dates = [];
+        const responseCounts = [];
+        
+        // Generate last 7 days
+        for (let i = 6; i >= 0; i--) {
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            dates.push(date.toLocaleDateString('pt-BR', { weekday: 'short' }));
+            // In a real application, you would get actual data from the server
+            responseCounts.push(Math.floor(Math.random() * 10));
+        }
+        
+        const responsesCtx = document.getElementById('responsesChart').getContext('2d');
+        const responsesChart = new Chart(responsesCtx, {
+            type: 'bar',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Número de Respostas',
+                    data: responseCounts,
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Satisfaction distribution
+        // In a real application, you would get actual data from the server
+        const satisfactionCtx = document.getElementById('satisfactionChart').getContext('2d');
+        const satisfactionChart = new Chart(satisfactionCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['1-2 (Insatisfeito)', '3-4 (Neutro)', '5-6 (Satisfeito)', '7-8 (Muito Satisfeito)', '9-10 (Excelente)'],
+                datasets: [{
+                    data: [5, 10, 20, 30, 35], // These should come from actual data
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.2)',
+                        'rgba(255, 159, 64, 0.2)',
+                        'rgba(255, 205, 86, 0.2)',
+                        'rgba(75, 192, 192, 0.2)',
+                        'rgba(54, 162, 235, 0.2)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(255, 159, 64, 1)',
+                        'rgba(255, 205, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(54, 162, 235, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            }
+        });
+    </script>
+}

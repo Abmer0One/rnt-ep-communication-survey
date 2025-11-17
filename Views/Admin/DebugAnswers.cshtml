@@ -1,0 +1,64 @@
+@model List<RNT.Comunicacao.Models.SurveySubmission>
+@{
+    ViewData["Title"] = "Debug - Respostas";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2>Debug - Respostas Salvas</h2>
+            <hr />
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Lista de Respostas</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID da Resposta</th>
+                                        <th>ID da Submissão</th>
+                                        <th>Texto da Questão</th>
+                                        <th>Rating</th>
+                                        <th>Comentário</th>
+                                        <th>Data de Envio</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var submission in Model)
+                                    {
+                                        @foreach (var answer in submission.Answers)
+                                        {
+                                            <tr>
+                                                <td>@answer.AnswerId</td>
+                                                <td>@answer.SubmissionId</td>
+                                                <td>@answer.Question?.QuestionText</td>
+                                                <td>@answer.Rating</td>
+                                                <td>@answer.Comment</td>
+                                                <td>@submission.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <p>Nenhuma resposta encontrada.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

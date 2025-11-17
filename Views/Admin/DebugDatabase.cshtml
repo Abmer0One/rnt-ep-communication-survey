@@ -1,0 +1,148 @@
+@{
+    ViewData["Title"] = "Debug - Base de Dados";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2>Debug - Base de Dados</h2>
+            <hr />
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Contagem de Registros</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Total de Usuários
+                            <span class="badge bg-primary rounded-pill">@ViewBag.UserCount</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Total de Pesquisas
+                            <span class="badge bg-primary rounded-pill">@ViewBag.SurveyCount</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Total de Questões
+                            <span class="badge bg-primary rounded-pill">@ViewBag.QuestionCount</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Total de Submissões
+                            <span class="badge bg-primary rounded-pill">@ViewBag.SubmissionCount</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Total de Respostas
+                            <span class="badge bg-primary rounded-pill">@ViewBag.AnswerCount</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Últimas Submissões</h5>
+                </div>
+                <div class="card-body">
+                    <div>
+                        @if (ViewBag.LatestSubmissions != null)
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Data</th>
+                                            <th>Nº Respostas</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var submission in ViewBag.LatestSubmissions as List<RNT.Comunicacao.Models.SurveySubmission>)
+                                        {
+                                            <tr>
+                                                <td>@submission.SubmissionId</td>
+                                                <td>@submission.SubmittedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                                <td>@submission.Answers.Count</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Amostra de Respostas</h5>
+                </div>
+                <div class="card-body">
+                    <div>
+                        @if (ViewBag.SampleAnswers != null)
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Questão</th>
+                                            <th>Rating</th>
+                                            <th>Comentário</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var answer in ViewBag.SampleAnswers as List<RNT.Comunicacao.Models.SubmissionAnswer>)
+                                        {
+                                            <tr>
+                                                <td>@answer.AnswerId</td>
+                                                <td>@(answer.Question?.QuestionText ?? "N/A")</td>
+                                                <td>@(answer.Rating?.ToString() ?? "N/A")</td>
+                                                <td>@(answer.Comment ?? "N/A")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Função para carregar dados de debug
+        async function loadDebugData() {
+            try {
+                // Aqui você pode adicionar chamadas AJAX para endpoints de API
+                // que retornam os dados de debug do banco de dados
+                document.getElementById('userCount').textContent = 'Implementar';
+                document.getElementById('surveyCount').textContent = 'Implementar';
+                document.getElementById('questionCount').textContent = 'Implementar';
+                document.getElementById('submissionCount').textContent = 'Implementar';
+                document.getElementById('answerCount').textContent = 'Implementar';
+                document.getElementById('latestSubmissions').innerHTML = '<p class="text-muted">Implementar</p>';
+                document.getElementById('sampleAnswers').innerHTML = '<p class="text-muted">Implementar</p>';
+            } catch (error) {
+                console.error('Erro ao carregar dados de debug:', error);
+            }
+        }
+        
+        // Carregar dados quando a página carregar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDebugData();
+        });
+    </script>
+}

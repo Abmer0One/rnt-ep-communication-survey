@@ -1,0 +1,278 @@
+@model RNT.Comunicacao.Models.ViewModels.SurveyViewModel
+@{
+    ViewData["Title"] = "Pesquisa de Satisfação";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">Pesquisa de Satisfação da Comunicação Interna</h2>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Message != null)
+                    {
+                        <div class="alert alert-info">@ViewBag.Message</div>
+                    }
+                    else
+                    {
+                        <form asp-action="Submit" method="post">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <input type="hidden" asp-for="SurveyId" />
+                            
+                            <h4 class="mt-4 mb-3">Informações Demográficas</h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="Direction" class="form-label">Direcção/Gabinete/Região</label>
+                                    <input asp-for="Direction" class="form-control" required />
+                                    <span asp-validation-for="Direction" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="Position" class="form-label">Cargo/Função</label>
+                                    <input asp-for="Position" class="form-control" required />
+                                    <span asp-validation-for="Position" class="text-danger"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="TimeAtRNT" class="form-label">Há quanto tempo trabalha na RNT?</label>
+                                    <input asp-for="TimeAtRNT" class="form-control" required />
+                                    <span asp-validation-for="TimeAtRNT" class="text-danger"></span>
+                                </div>
+                            </div>
+                            
+                            <h4 class="mt-4 mb-3">CANAIS DE COMUNICAÇÃO</h4>
+                            <p>Que canais de Comunicação utiliza com mais frequência? (Marque todos os que se aplicam)</p>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" asp-for="Email">
+                                    <label class="form-check-label" asp-for="Email">E-mail corporativo</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" asp-for="Intranet">
+                                    <label class="form-check-label" asp-for="Intranet">Intranet</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" asp-for="BulletinBoard">
+                                    <label class="form-check-label" asp-for="BulletinBoard">Comunicados em mural</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" asp-for="WhatsAppTeams">
+                                    <label class="form-check-label" asp-for="WhatsAppTeams">Grupos de WhatsApp / Microsoft Teams</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" asp-for="LinkedIn">
+                                    <label class="form-check-label" asp-for="LinkedIn">LinkedIn</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" asp-for="Website">
+                                    <label class="form-check-label" asp-for="Website">Website</label>
+                                </div>
+                                <div class="form-group mt-2">
+                                    <label asp-for="OtherChannels" class="form-label">Outros:</label>
+                                    <input asp-for="OtherChannels" class="form-control" />
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <p>Como avalia a eficácia dos canais de comunicação interna utilizados pela RNT?</p>
+                                <div class="likert-scale">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ChannelEffectiveness" value="1" required>
+                                        <label class="form-check-label">Muito eficazes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ChannelEffectiveness" value="2" required>
+                                        <label class="form-check-label">Eficazes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ChannelEffectiveness" value="3" required>
+                                        <label class="form-check-label">Pouco eficazes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ChannelEffectiveness" value="4" required>
+                                        <label class="form-check-label">Ineficazes</label>
+                                    </div>
+                                </div>
+                                <div class="form-group mt-2">
+                                    <label asp-for="OtherEffectiveness" class="form-label">Outros:</label>
+                                    <input asp-for="OtherEffectiveness" class="form-control" />
+                                </div>
+                            </div>
+                            
+                            <h4 class="mt-4 mb-3">QUALIDADE DO CONTEÚDO</h4>
+                            
+                            <div class="mb-3">
+                                <p>As informações partilhadas pela comunicação interna são claras e compreensíveis?</p>
+                                <div class="likert-scale">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentClarity" value="1" required>
+                                        <label class="form-check-label">Muito eficazes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentClarity" value="2" required>
+                                        <label class="form-check-label">Eficazes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentClarity" value="3" required>
+                                        <label class="form-check-label">Pouco eficazes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentClarity" value="4" required>
+                                        <label class="form-check-label">Ineficazes</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <p>O conteúdo transmitido é relevante para o seu trabalho?</p>
+                                <div class="likert-scale">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentRelevance" value="1" required>
+                                        <label class="form-check-label">Discordo totalmente</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentRelevance" value="2" required>
+                                        <label class="form-check-label">Discordo parcialmente</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentRelevance" value="3" required>
+                                        <label class="form-check-label">Neutro</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentRelevance" value="4" required>
+                                        <label class="form-check-label">Concordo parcialmente</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentRelevance" value="5" required>
+                                        <label class="form-check-label">Concordo totalmente</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <p>O tom das mensagens é adequado (respeitoso, profissional, acessível)?</p>
+                                <div class="likert-scale">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentTone" value="1" required>
+                                        <label class="form-check-label">Discordo totalmente</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentTone" value="2" required>
+                                        <label class="form-check-label">Discordo parcialmente</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentTone" value="3" required>
+                                        <label class="form-check-label">Concordo parcialmente</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ContentTone" value="4" required>
+                                        <label class="form-check-label">Concordo totalmente</label>
+                                    </div>
+                                </div>
+                                <div class="form-group mt-2">
+                                    <label asp-for="OtherContentComments" class="form-label">Outros:</label>
+                                    <input asp-for="OtherContentComments" class="form-control" />
+                                </div>
+                            </div>
+                            
+                            <h4 class="mt-4 mb-3">FREQUÊNCIA E TEMPO DE RESPOSTA</h4>
+                            
+                            <div class="mb-3">
+                                <p>Com que frequência você recebe comunicações institucionais da RNT?</p>
+                                <div class="likert-scale">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="CommunicationFrequency" value="1" required>
+                                        <label class="form-check-label">Diariamente</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="CommunicationFrequency" value="2" required>
+                                        <label class="form-check-label">Semanalmente</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="CommunicationFrequency" value="3" required>
+                                        <label class="form-check-label">Quinzenalmente</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="CommunicationFrequency" value="4" required>
+                                        <label class="form-check-label">Raramente</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="CommunicationFrequency" value="5" required>
+                                        <label class="form-check-label">Nunca</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <p>Quando precisa de informação, você sente que recebe retorno de forma rápida?</p>
+                                <div class="likert-scale">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ResponseTime" value="1" required>
+                                        <label class="form-check-label">Muito eficazes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ResponseTime" value="2" required>
+                                        <label class="form-check-label">Eficazes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ResponseTime" value="3" required>
+                                        <label class="form-check-label">Pouco eficazes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="ResponseTime" value="4" required>
+                                        <label class="form-check-label">Ineficazes</label>
+                                    </div>
+                                </div>
+                                <div class="form-group mt-2">
+                                    <label asp-for="OtherResponseComments" class="form-label">Outros:</label>
+                                    <input asp-for="OtherResponseComments" class="form-control" />
+                                </div>
+                            </div>
+                            
+                            <h4 class="mt-4 mb-3">SATISFAÇÃO GERAL E SUGESTÕES</h4>
+                            
+                            <div class="mb-3">
+                                <p>Em uma escala de 1 a 10, qual sua satisfação geral com a comunicação interna da RNT?</p>
+                                <div class="likert-scale">
+                                    @for (int i = 1; i <= 10; i++)
+                                    {
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" asp-for="OverallSatisfaction" value="@i" required>
+                                            <label class="form-check-label">@i</label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label asp-for="StrongPoints" class="form-label">O que você considera como pontos fortes da comunicação interna da RNT?</label>
+                                <textarea asp-for="StrongPoints" class="form-control" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label asp-for="Suggestions" class="form-label">O que você sugere para melhorar a comunicação interna?</label>
+                                <textarea asp-for="Suggestions" class="form-control" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <p class="mb-0"><strong>Seja um (a) Colaborador (a) bem informado (a) e ajude a Empresa a comunicar melhor</strong></p>
+                            </div>
+                            
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg">Enviar Respostas</button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
