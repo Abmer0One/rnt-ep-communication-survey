@@ -55,4 +55,99 @@ public class AccountController : Controller
         HttpContext.Session.Clear();
         return RedirectToAction("Index", "Public");
     }
+    
+    public IActionResult Profile()
+    {
+        // Check if user is authenticated
+        var userIdString = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdString))
+        {
+            return RedirectToAction("Login", "Account");
+        }
+        
+        if (!int.TryParse(userIdString, out int userId))
+        {
+            return RedirectToAction("Login", "Account");
+        }
+        
+        var user = _context.Users.FirstOrDefault(u => u.UserId == userId);
+        if (user == null)
+        {
+            return RedirectToAction("Login", "Account");
+        }
+        
+        var viewModel = new RNT.Comunicacao.Models.ViewModels.UserProfileViewModel
+        {
+            UserId = user.UserId,
+            Username = user.Username,
+            Email = user.Email,
+            FullName = user.FullName,
+            Role = user.Role,
+            IsActive = user.IsActive,
+            CreatedAt = user.CreatedAt,
+            UpdatedAt = user.UpdatedAt
+        };
+        
+        return View(viewModel);
+    }
+    
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult ChangePassword(string currentPassword, string newPassword, string confirmPassword)
+    {
+        // Check if user is authenticated
+        var userIdString = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdString))
+        {
+            return RedirectToAction("Login", "Account");
+        }
+        
+        if (!int.TryParse(userIdString, out int userId))
+        {
+            return RedirectToAction("Login", "Account");
+        }
+        
+        var user = _context.Users.FirstOrDefault(u => u.UserId == userId);
+        if (user == null)
+        {
+            return RedirectToAction("Login", "Account");
+        }
+        
+        // Validate input
+        if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword) || string.IsNullOrEmpty(confirmPassword))
+        {
+            TempData["ErrorMessage"] = "Por favor, preencha todos os campos.";
+            return RedirectToAction("Profile");
+        }
+        
+        // Check current password
+        if (!BCrypt.Net.BCrypt.Verify(currentPassword, user.PasswordHash))
+        {
+            TempData["ErrorMessage"] = "A senha atual está incorreta.";
+            return RedirectToAction("Profile");
+        }
+        
+        // Check if new passwords match
+        if (newPassword != confirmPassword)
+        {
+            TempData["ErrorMessage"] = "As novas senhas não coincidem.";
+            return RedirectToAction("Profile");
+        }
+        
+        // Check password length
+        if (newPassword.Length < 6)
+        {
+            TempData["ErrorMessage"] = "A nova senha deve ter pelo menos 6 caracteres.";
+            return RedirectToAction("Profile");
+        }
+        
+        // Update password
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+        user.UpdatedAt = DateTime.UtcNow;
+        
+        _context.SaveChanges();
+        
+        TempData["SuccessMessage"] = "Senha alterada com sucesso!";
+        return RedirectToAction("Profile");
+    }
 }
