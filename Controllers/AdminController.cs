@@ -1,3 +1,4 @@
+using ClosedXML.Excel;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RNT.Comunicacao.Data;
@@ -558,6 +559,170 @@ public class AdminController : Controller
 
         ViewBag.Success = "Usuário criado com sucesso!";
         return View();
+    }
+
+    public IActionResult ExportDashboardData()
+    {
+        // Check if user is authenticated
+        if (!IsUserAuthenticated() || !IsUserAdmin())
+        {
+            return RedirectToAction("Login", "Account");
+        }
+
+        // Get all survey submissions with their answers
+        var submissions = _context.SurveySubmissions
+            .Include(s => s.Survey)
+            .Include(s => s.Answers)
+            .ThenInclude(a => a.Question)
+            .OrderBy(s => s.SubmittedAt)
+            .ToList();
+
+        // Create Excel workbook
+        using (var workbook = new ClosedXML.Excel.XLWorkbook())
+        {
+            // Create main worksheet
+            var worksheet = workbook.Worksheets.Add("Dados da Pesquisa");
+            
+            // Add header
+            worksheet.Cell("A1").Value = "Relatório de Pesquisa de Satisfação da Comunicação Interna";
+            worksheet.Cell("A1").Style.Font.Bold = true;
+            worksheet.Cell("A1").Style.Font.FontSize = 16;
+            worksheet.Range("A1:N1").Merge();
+            
+            // Add date
+            worksheet.Cell("A2").Value = $"Gerado em: {DateTime.Now:dd/MM/yyyy HH:mm}";
+            worksheet.Range("A2:N2").Merge();
+            
+            // Add empty row
+            worksheet.Cell("A3").Value = "";
+            
+            // Create detailed data sheet
+            var dataSheet = workbook.Worksheets.Add("Dados Detalhados");
+            
+            // Add headers for detailed data
+            var headers = new[]
+            {
+                "ID Submissão", "Data", "Direcção/Gabinete/Região", "Cargo/Função", 
+                "Tempo na RNT", "Canais Utilizados", "Eficácia dos Canais", 
+                "Clareza das Informações", "Relevância do Conteúdo", "Tom das Mensagens",
+                "Frequência das Comunicações", "Tempo de Resposta", "Satisfação Geral (1-10)",
+                "Pontos Fortes", "Sugestões"
+            };
+            
+            for (int i = 0; i < headers.Length; i++)
+            {
+                dataSheet.Cell(1, i + 1).Value = headers[i];
+                dataSheet.Cell(1, i + 1).Style.Font.Bold = true;
+                dataSheet.Cell(1, i + 1).Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.LightGray;
+            }
+            
+            // Add data rows
+            int row = 2;
+            foreach (var submission in submissions)
+            {
+                // Get answers for this submission
+                var answers = submission.Answers.ToDictionary(a => a.Question?.QuestionText ?? "", a => a);
+                
+                dataSheet.Cell(row, 1).Value = submission.SubmissionId;
+                dataSheet.Cell(row, 2).Value = submission.SubmittedAt.ToString("dd/MM/yyyy HH:mm");
+                
+                // Demographic data
+                dataSheet.Cell(row, 3).Value = answers.GetValueOrDefault("Direcção/Gabinete/Região")?.Comment ?? "";
+                dataSheet.Cell(row, 4).Value = answers.GetValueOrDefault("Cargo/Função")?.Comment ?? "";
+                dataSheet.Cell(row, 5).Value = answers.GetValueOrDefault("Há quanto tempo trabalha na RNT?")?.Comment ?? "";
+                
+                // Communication channels
+                dataSheet.Cell(row, 6).Value = answers.GetValueOrDefault("Que canais de Comunicação utiliza com mais frequência?")?.Comment ?? "";
+                dataSheet.Cell(row, 7).Value = answers.GetValueOrDefault("Como avalia a eficácia dos canais de comunicação interna utilizados pela RNT?")?.Comment ?? "";
+                
+                // Content quality
+                dataSheet.Cell(row, 8).Value = answers.GetValueOrDefault("As informações partilhadas pela comunicação interna são claras e compreensíveis?")?.Comment ?? "";
+                dataSheet.Cell(row, 9).Value = answers.GetValueOrDefault("O conteúdo transmitido é relevante para o seu trabalho?")?.Rating?.ToString() ?? "";
+                dataSheet.Cell(row, 10).Value = answers.GetValueOrDefault("O tom das mensagens é adequado (respeitoso, profissional, acessível)?")?.Comment ?? "";
+                
+                // Frequency and response
+                dataSheet.Cell(row, 11).Value = answers.GetValueOrDefault("Com que frequência você recebe comunicações institucionais da RNT?")?.Comment ?? "";
+                dataSheet.Cell(row, 12).Value = answers.GetValueOrDefault("Quando precisa de informação, você sente que recebe retorno de forma rápida?")?.Comment ?? "";
+                
+                // Overall satisfaction
+                dataSheet.Cell(row, 13).Value = answers.GetValueOrDefault("Em uma escala de 1 a 10, qual sua satisfação geral com a comunicação interna da RNT?")?.Rating?.ToString() ?? "";
+                
+                // Open questions
+                dataSheet.Cell(row, 14).Value = answers.GetValueOrDefault("O que você considera como pontos fortes da comunicação interna da RNT?")?.Comment ?? "";
+                dataSheet.Cell(row, 15).Value = answers.GetValueOrDefault("O que você sugere para melhorar a comunicação interna?")?.Comment ?? "";
+                
+                row++;
+            }
+            
+            // Auto-fit columns
+            dataSheet.Columns().AdjustToContents();
+            
+            // Create summary sheet
+            var summarySheet = workbook.Worksheets.Add("Resumo");
+            
+            // Add summary headers
+            summarySheet.Cell("A1").Value = "Resumo da Pesquisa";
+            summarySheet.Cell("A1").Style.Font.Bold = true;
+            summarySheet.Cell("A1").Style.Font.FontSize = 16;
+            summarySheet.Range("A1:B1").Merge();
+            
+            // Add summary data
+            summarySheet.Cell("A3").Value = "Total de Respostas";
+            summarySheet.Cell("B3").Value = submissions.Count;
+            
+            summarySheet.Cell("A4").Value = "Satisfação Média Geral";
+            var avgSatisfaction = submissions
+                .SelectMany(s => s.Answers)
+                .Where(a => a.Question != null && 
+                       a.Question.QuestionText == "Em uma escala de 1 a 10, qual sua satisfação geral com a comunicação interna da RNT?" && 
+                       a.Rating.HasValue)
+                .Select(a => a.Rating.Value)
+                .DefaultIfEmpty(0)
+                .Average();
+            summarySheet.Cell("B4").Value = Math.Round(avgSatisfaction, 2);
+            
+            // Add empty row
+            summarySheet.Cell("A5").Value = "";
+            
+            // Add demographic summary
+            summarySheet.Cell("A6").Value = "Distribuição Demográfica";
+            summarySheet.Cell("A6").Style.Font.Bold = true;
+            
+            summarySheet.Cell("A7").Value = "Direcção/Gabinete/Região";
+            summarySheet.Cell("A7").Style.Font.Bold = true;
+            summarySheet.Cell("B7").Value = "Quantidade";
+            summarySheet.Cell("B7").Style.Font.Bold = true;
+            
+            var departmentData = submissions
+                .SelectMany(s => s.Answers)
+                .Where(a => a.Question != null && 
+                       a.Question.QuestionText == "Direcção/Gabinete/Região" && 
+                       !string.IsNullOrEmpty(a.Comment))
+                .GroupBy(a => a.Comment)
+                .Select(g => new { Department = g.Key, Count = g.Count() })
+                .OrderByDescending(x => x.Count);
+            
+            int summaryRow = 8;
+            foreach (var dept in departmentData)
+            {
+                summarySheet.Cell(summaryRow, 1).Value = dept.Department;
+                summarySheet.Cell(summaryRow, 2).Value = dept.Count;
+                summaryRow++;
+            }
+            
+            // Auto-fit columns
+            summarySheet.Columns().AdjustToContents();
+            
+            // Prepare stream for download
+            using (var stream = new MemoryStream())
+            {
+                workbook.SaveAs(stream);
+                var content = stream.ToArray();
+                
+                var fileName = $"Relatorio_Pesquisa_Comunicacao_Interna_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+                return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+            }
+        }
     }
 
     private double GetAverageRatingForQuestion(string questionText)

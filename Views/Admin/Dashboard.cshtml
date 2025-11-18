@@ -55,6 +55,15 @@
         </div>
     </div>
     
+    <!-- Botão de Exportação -->
+    <div class="row mb-4">
+        <div class="col-12 text-end">
+            <a href="@Url.Action("ExportDashboardData", "Admin")" class="btn btn-success">
+                <i class="fas fa-file-excel"></i> Exportar Dados para Excel
+            </a>
+        </div>
+    </div>
+    
     <!-- Alertas -->
     @if (Model.Alerts.Any())
     {
