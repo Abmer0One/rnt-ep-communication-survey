@@ -53,6 +53,19 @@ public class PublicController : Controller
             return View("Index");
         }
 
+        // Generate session hash to identify unique users
+        var sessionHash = _authService.GenerateSessionHash();
+        
+        // Check if this session has already submitted
+        var existingSubmission = _context.SurveySubmissions
+            .Any(s => s.SessionHash == sessionHash && s.SurveyId == activeSurvey.SurveyId);
+
+        if (existingSubmission)
+        {
+            ViewBag.Message = "Você já respondeu a esta pesquisa.";
+            return View("SurveySubmitted");
+        }
+
         ViewBag.ActiveSurvey = activeSurvey;
         _logger.LogInformation($"Pesquisa ativa passada para introdução: {activeSurvey.SurveyId} - {activeSurvey.Title}");
         return View();
@@ -93,6 +106,19 @@ public class PublicController : Controller
         {
             ViewBag.Message = "Pesquisa não encontrada ou não está ativa.";
             return View("Index");
+        }
+
+        // Generate session hash to identify unique users
+        var sessionHash = _authService.GenerateSessionHash();
+        
+        // Check if this session has already submitted
+        var existingSubmission = _context.SurveySubmissions
+            .Any(s => s.SessionHash == sessionHash && s.SurveyId == survey.SurveyId);
+
+        if (existingSubmission)
+        {
+            ViewBag.Message = "Você já respondeu a esta pesquisa.";
+            return View("SurveySubmitted");
         }
 
         var viewModel = new SurveyViewModel
