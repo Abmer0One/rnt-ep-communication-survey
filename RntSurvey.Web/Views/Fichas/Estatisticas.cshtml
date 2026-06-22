@@ -1,0 +1,188 @@
+@model List<RntSurvey.Application.DTOs.EstatisticaFichasAreaDto>
+@{
+    ViewData["Title"] = "Estatísticas de Fichas";
+    var inquerito = ViewBag.Inquerito as RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto;
+}
+
+<div class="container-fluid">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/Inqueritos">Inquéritos</a></li>
+            <li class="breadcrumb-item"><a href="/Inqueritos/Details/@inquerito.Id">@inquerito.Titulo</a></li>
+            <li class="breadcrumb-item active">Estatísticas de Fichas</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-graph-up me-2"></i>Estatísticas de Fichas por Área</h2>
+        <div>
+            <a href="/Fichas/DownloadPorArea/@inquerito.Id" class="btn btn-outline-primary me-2">
+                <i class="bi bi-download me-2"></i>Download PDFs
+            </a>
+            <a href="/Inqueritos/Details/@inquerito.Id" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Voltar
+            </a>
+        </div>
+    </div>
+
+    <!-- Cards de Resumo -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-people fs-1"></i>
+                    <h3 class="mt-2">@Model.Sum(e => e.TotalColaboradores)</h3>
+                    <p class="mb-0">Total Colaboradores</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-files fs-1"></i>
+                    <h3 class="mt-2">@Model.Sum(e => e.TotalFichasGeradas)</h3>
+                    <p class="mb-0">Fichas Geradas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-check-circle fs-1"></i>
+                    <h3 class="mt-2">@Model.Sum(e => e.FichasRecebidas)</h3>
+                    <p class="mb-0">Fichas Recebidas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <i class="bi bi-percent fs-1"></i>
+                    <h3 class="mt-2">
+                        @{
+                            var totalColab = Model.Sum(e => e.TotalColaboradores);
+                            var totalRec = Model.Sum(e => e.FichasRecebidas);
+                            var taxaGeral = totalColab > 0 ? (totalRec * 100 / totalColab) : 0;
+                        }
+                        @taxaGeral%
+                    </h3>
+                    <p class="mb-0">Taxa de Participação</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabela Detalhada -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-table me-2"></i>Detalhamento por Área</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Código</th>
+                            <th>Área</th>
+                            <th class="text-center">Colaboradores</th>
+                            <th class="text-center">Fichas Geradas</th>
+                            <th class="text-center">Fichas Recebidas</th>
+                            <th class="text-center">Fichas Transcritas</th>
+                            <th class="text-center">Taxa Participação</th>
+                            <th>Progresso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderByDescending(e => e.TaxaParticipacao))
+                        {
+                            <tr>
+                                <td><span class="badge bg-secondary">@item.AreaCodigo</span></td>
+                                <td>@item.AreaNome</td>
+                                <td class="text-center">@item.TotalColaboradores</td>
+                                <td class="text-center">
+                                    @if (item.TotalFichasGeradas > 0)
+                                    {
+                                        <span class="badge bg-primary">@item.TotalFichasGeradas</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Não geradas</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (item.FichasRecebidas > 0)
+                                    {
+                                        <span class="badge bg-success">@item.FichasRecebidas</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (item.FichasTranscritas > 0)
+                                    {
+                                        <span class="badge bg-info">@item.FichasTranscritas</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge @(item.TaxaParticipacao >= 80 ? "bg-success" : item.TaxaParticipacao >= 50 ? "bg-warning text-dark" : "bg-danger")">
+                                        @item.TaxaParticipacao.ToString("F1")%
+                                    </span>
+                                </td>
+                                <td style="width: 150px;">
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar @(item.TaxaParticipacao >= 100 ? "bg-success" : "bg-primary")" 
+                                             role="progressbar" 
+                                             style="width: @item.TaxaParticipacao%">
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-dark">
+                        <tr>
+                            <td colspan="2"><strong>TOTAL</strong></td>
+                            <td class="text-center"><strong>@Model.Sum(e => e.TotalColaboradores)</strong></td>
+                            <td class="text-center"><strong>@Model.Sum(e => e.TotalFichasGeradas)</strong></td>
+                            <td class="text-center"><strong>@Model.Sum(e => e.FichasRecebidas)</strong></td>
+                            <td class="text-center"><strong>@Model.Sum(e => e.FichasTranscritas)</strong></td>
+                            <td class="text-center"><strong>@taxaGeral%</strong></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico Simples (barras com CSS) -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Visualização por Área</h5>
+        </div>
+        <div class="card-body">
+            @foreach (var item in Model.Where(e => e.TotalColaboradores > 0).OrderByDescending(e => e.TaxaParticipacao))
+            {
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-bold">@item.AreaNome</span>
+                        <span class="text-muted">@item.FichasRecebidas de @item.TotalColaboradores (@item.TaxaParticipacao.ToString("F1")%)</span>
+                    </div>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar @(item.TaxaParticipacao >= 80 ? "bg-success" : item.TaxaParticipacao >= 50 ? "bg-warning text-dark" : "bg-danger")" 
+                             role="progressbar" 
+                             style="width: @item.TaxaParticipacao%">
+                            @item.TaxaParticipacao.ToString("F0")%
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

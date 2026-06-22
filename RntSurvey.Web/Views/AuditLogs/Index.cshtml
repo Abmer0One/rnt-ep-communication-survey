@@ -1,0 +1,143 @@
+@model IEnumerable<RntSurvey.Application.DTOs.Audit.AuditLogDto>
+@{
+    ViewData["Title"] = "Logs de Auditoria";
+    var filtro = ViewBag.Filtro as RntSurvey.Application.DTOs.Audit.AuditLogFilterDto;
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-shield-lock me-2"></i>Logs de Auditoria</h2>
+            <p class="text-muted">Histórico completo de ações realizadas no sistema</p>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-funnel me-2"></i>Filtros</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Ação</label>
+                    <select name="Acao" class="form-select">
+                        <option value="">Todas</option>
+                        @foreach (var acao in ViewBag.Acoes as List<SelectListItem>)
+                        {
+                            <option value="@acao.Value" selected="@(filtro?.Acao?.ToString() == acao.Value)">@acao.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Entidade</label>
+                    <select name="Entidade" class="form-select">
+                        <option value="">Todas</option>
+                        @foreach (var entidade in ViewBag.Entidades as List<SelectListItem>)
+                        {
+                            <option value="@entidade.Value" selected="@(filtro?.Entidade == entidade.Value)">@entidade.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Data Início</label>
+                    <input type="date" name="DataInicio" class="form-control" value="@(filtro?.DataInicio?.ToString("yyyy-MM-dd"))">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Data Fim</label>
+                    <input type="date" name="DataFim" class="form-control" value="@(filtro?.DataFim?.ToString("yyyy-MM-dd"))">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i>Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabela de Logs -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Registros (@Model.Count())</h5>
+            <span class="badge bg-info">@Model.Count() logs encontrados</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Data/Hora</th>
+                            <th>Usuário</th>
+                            <th>Ação</th>
+                            <th>Entidade</th>
+                            <th>Descrição</th>
+                            <th>IP</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            @foreach (var log in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <small class="text-muted">
+                                            @log.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">@log.UserName</span>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var badgeClass = log.AcaoNome switch
+                                            {
+                                                "Criação" => "bg-success",
+                                                "Atualização" => "bg-warning",
+                                                "Exclusão" => "bg-danger",
+                                                "Login" => "bg-info",
+                                                "Logout" => "bg-secondary",
+                                                "Submissão" => "bg-primary",
+                                                _ => "bg-light text-dark"
+                                            };
+                                        }
+                                        <span class="badge @badgeClass">@log.AcaoNome</span>
+                                    </td>
+                                    <td>
+                                        <code>@log.Entidade</code>
+                                        @if (log.EntidadeId.HasValue)
+                                        {
+                                            <small class="text-muted">(#@log.EntidadeId)</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <small>@log.Descricao</small>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@log.EnderecoIP</small>
+                                    </td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@log.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> Detalhes
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    <i class="bi bi-inbox display-4 text-muted"></i>
+                                    <p class="text-muted mt-2">Nenhum log encontrado com os filtros aplicados</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

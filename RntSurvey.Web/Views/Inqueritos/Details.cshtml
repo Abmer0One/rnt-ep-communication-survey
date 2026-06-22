@@ -1,0 +1,267 @@
+@model RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto
+@{
+    ViewData["Title"] = "Detalhes do Inquérito";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-clipboard-check me-2"></i>@Model.Titulo</h2>
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Voltar
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                <i class="bi bi-pencil me-1"></i>Editar
+            </a>
+            <a asp-action="ConfigurarIndicadores" asp-route-id="@Model.Id" class="btn btn-info">
+                <i class="bi bi-graph-up me-1"></i>Indicadores
+            </a>
+            <a asp-action="Ordenar" asp-route-id="@Model.Id" class="btn btn-warning">
+                <i class="bi bi-arrow-down-up me-1"></i>Ordenar
+            </a>
+            <a asp-controller="Fichas" asp-action="Gerar" asp-route-id="@Model.Id" class="btn btn-success">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Gerar Fichas PDF
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Informações</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Área</dt>
+                        <dd class="col-sm-8">@Model.AreaNome</dd>
+                        <dt class="col-sm-4">Período</dt>
+                        <dd class="col-sm-8">@Model.DataInicio.ToString("dd/MM/yyyy") - @Model.DataFim.ToString("dd/MM/yyyy")</dd>
+                        <dt class="col-sm-4">Respostas</dt>
+                        <dd class="col-sm-8">@Model.TotalRespostas</dd>
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.Ativo)
+                            {
+                                <span class="badge bg-success">Ativo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inativo</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-link-45deg me-2"></i>Link Público</h5>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <input type="text" class="form-control" value="@Model.LinkPublico" readonly id="publicLink">
+                        <button class="btn btn-outline-primary" type="button" onclick="copyPublicLink()">
+                            <i class="bi bi-clipboard"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted mt-2 d-block">Token: @Model.TokenPublico</small>
+                </div>
+            </div>
+
+            @* Tokens de Acesso com Limite *@
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-key me-2"></i>Links com Limite de Submissões</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Formulário para gerar novo token -->
+                    <form asp-action="GerarTokenAcesso" method="post" class="mb-4">
+                        <input type="hidden" name="inqueritoId" value="@Model.Id" />
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Máximo de Submissões</label>
+                                <input type="number" name="maximoSubmissoes" class="form-control" placeholder="Ilimitado" min="1">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Data de Expiração (opcional)</label>
+                                <input type="date" name="dataExpiracao" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Descrição (opcional)</label>
+                                <input type="text" name="descricao" class="form-control" placeholder="Ex: Equipe RH">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">
+                            <i class="bi bi-plus-circle me-1"></i>Gerar Link com Limite
+                        </button>
+                    </form>
+
+                    <hr>
+
+                    <!-- Lista de tokens existentes -->
+                    @if (Model.TokensAcessoPublico.Any())
+                    {
+                        <h6 class="mb-3">Links Gerados:</h6>
+                        @foreach (var token in Model.TokensAcessoPublico)
+                        {
+                            <div class="card mb-2 @(token.Ativo ? "border-success" : "border-danger")">
+                                <div class="card-body py-2">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-5">
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control" value="@(Context.Request.Scheme + "://" + Context.Request.Host + token.LinkPublico)" readonly>
+                                                <button class="btn btn-outline-secondary" type="button" onclick="navigator.clipboard.writeText('@(Context.Request.Scheme + "://" + Context.Request.Host + token.LinkPublico)')">
+                                                    <i class="bi bi-clipboard"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            @if (token.MaximoSubmissoes.HasValue)
+                                            {
+                                                <small class="text-muted">
+                                                    <strong>@token.SubmissoesAtuais/@token.MaximoSubmissoes.Value</strong> submissões
+                                                </small>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-muted">Ilimitado</small>
+                                            }
+                                        </div>
+                                        <div class="col-md-2">
+                                            @if (token.DataExpiracao.HasValue)
+                                            {
+                                                <small class="text-muted">Expira: @token.DataExpiracao.Value.ToString("dd/MM/yyyy")</small>
+                                            }
+                                        </div>
+                                        <div class="col-md-2 text-end">
+                                            @if (token.Ativo)
+                                            {
+                                                <form asp-action="DesativarToken" method="post" class="d-inline">
+                                                    <input type="hidden" name="tokenId" value="@token.Id" />
+                                                    <input type="hidden" name="inqueritoId" value="@Model.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="bi bi-x-circle"></i> Desativar
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">Desativado</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(token.Descricao))
+                                    {
+                                        <small class="text-primary"><i class="bi bi-tag me-1"></i>@token.Descricao</small>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Nenhum link com limite gerado ainda.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-question-circle me-2"></i>Questões (@Model.Questoes.Count)</h5>
+                    <a asp-controller="Questoes" asp-action="Create" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>Adicionar Questão
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.Questoes.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var questao in Model.Questoes.OrderBy(q => q.Ordem))
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <span class="badge bg-secondary me-2">@questao.Ordem</span>
+                                                <strong>@questao.Texto</strong>
+                                                @if (questao.Obrigatoria)
+                                                {
+                                                    <span class="badge bg-danger ms-2">Obrigatória</span>
+                                                }
+                                            </div>
+                                            <small class="text-muted">
+                                                <i class="bi bi-tag me-1"></i>@questao.TipoPerguntaNome
+                                            </small>
+                                            @if (questao.OpcoesResposta.Any())
+                                            {
+                                                <ul class="mt-2 mb-0 ps-3">
+                                                    @foreach (var opcao in questao.OpcoesResposta.OrderBy(o => o.Ordem))
+                                                    {
+                                                        <li><small>@opcao.Texto</small></li>
+                                                    }
+                                                </ul>
+                                            }
+                                        </div>
+                                        <div class="ms-3">
+                                            <a asp-controller="Questoes" asp-action="Edit" asp-route-id="@questao.Id" class="btn btn-sm btn-outline-secondary" title="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a asp-controller="Questoes" asp-action="Delete" asp-route-id="@questao.Id" class="btn btn-sm btn-outline-danger" title="Remover">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                            <p>Nenhuma questão adicionada ainda.</p>
+                            <a asp-controller="Questoes" asp-action="Create" asp-route-id="@Model.Id" class="btn btn-primary">
+                                <i class="bi bi-plus-lg me-1"></i>Adicionar Primeira Questão
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyPublicLink() {
+            var link = document.getElementById('publicLink').value;
+            var fullLink = window.location.origin + link;
+            
+            // Usar sempre fallback para evitar problemas com HTTPS/HTTP
+            fallbackCopy(fullLink);
+        }
+        
+        function fallbackCopy(text) {
+            // Usar prompt que funciona em todos os browsers
+            window.prompt('Copie o link (Ctrl+C):', text);
+        }
+        
+        function showCopySuccess() {
+            // Mostrar feedback visual
+            var btn = event.target.closest('button');
+            var originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check-lg"></i>';
+            btn.classList.remove('btn-outline-primary');
+            btn.classList.add('btn-success');
+            
+            setTimeout(function() {
+                btn.innerHTML = originalHtml;
+                btn.classList.remove('btn-success');
+                btn.classList.add('btn-outline-primary');
+            }, 2000);
+        }
+    </script>
+}

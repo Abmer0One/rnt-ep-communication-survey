@@ -1,0 +1,43 @@
+@model RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto
+@{
+    ViewData["Title"] = "Já Respondeu";
+    Layout = "_LayoutPublico";
+}
+
+<div class="public-survey-container">
+    <div class="text-center mb-5">
+        <i class="bi bi-check-circle-fill display-1 text-success"></i>
+        <h1 class="mt-4">Obrigado!</h1>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body p-5 text-center">
+            <h3 class="mb-4"><i class="bi bi-info-circle me-2"></i>Inquérito Já Respondido</h3>
+            
+            <div class="alert alert-info">
+                <p class="mb-0">
+                    <strong>@Model.Titulo</strong>
+                </p>
+            </div>
+
+            <p class="lead text-muted mt-4">
+                Felizmente já respondeu a este inquérito.
+            </p>
+
+            <div class="mt-4">
+                <i class="bi bi-shield-check text-success" style="font-size: 4rem;"></i>
+            </div>
+
+            <p class="text-muted mt-4">
+                Cada Colaboradores só pode submeter uma resposta por inquérito.<br>
+                Se precisar de ajuda, contacte o gestor da sua área.
+            </p>
+
+            <div class="mt-5">
+                <a href="/survey/@ViewBag.Token" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Voltar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

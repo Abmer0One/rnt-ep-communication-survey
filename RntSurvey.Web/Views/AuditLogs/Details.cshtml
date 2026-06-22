@@ -1,0 +1,135 @@
+@model RntSurvey.Application.DTOs.Audit.AuditLogDto
+@{
+    ViewData["Title"] = "Detalhes do Log";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Logs de Auditoria</a></li>
+                    <li class="breadcrumb-item active">Detalhes</li>
+                </ol>
+            </nav>
+            <h2><i class="bi bi-file-text me-2"></i>Detalhes do Log #@Model.Id</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Informações Principais -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Informações</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <tr>
+                            <th width="30%">Data/Hora</th>
+                            <td>@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td>
+                        </tr>
+                        <tr>
+                            <th>Usuário</th>
+                            <td><span class="badge bg-secondary">@Model.UserName</span></td>
+                        </tr>
+                        <tr>
+                            <th>Ação</th>
+                            <td>
+                                @{
+                                    var badgeClass = Model.AcaoNome switch
+                                    {
+                                        "Criação" => "bg-success",
+                                        "Atualização" => "bg-warning",
+                                        "Exclusão" => "bg-danger",
+                                        "Login" => "bg-info",
+                                        "Logout" => "bg-secondary",
+                                        "Submissão" => "bg-primary",
+                                        _ => "bg-light text-dark"
+                                    };
+                                }
+                                <span class="badge @badgeClass fs-6">@Model.AcaoNome</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Entidade</th>
+                            <td><code>@Model.Entidade</code> @if (Model.EntidadeId.HasValue) { <small>(#@Model.EntidadeId)</small> }</td>
+                        </tr>
+                        <tr>
+                            <th>Endereço IP</th>
+                            <td><code>@Model.EnderecoIP</code></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Descrição -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-card-text me-2"></i>Descrição</h5>
+                </div>
+                <div class="card-body">
+                    <p class="lead">@Model.Descricao</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dados Antigos e Novos -->
+    @if (!string.IsNullOrEmpty(ViewBag.DadosAntigos) || !string.IsNullOrEmpty(ViewBag.DadosNovos))
+    {
+        <div class="row">
+            @if (!string.IsNullOrEmpty(ViewBag.DadosAntigos))
+            {
+                <div class="col-md-6">
+                    <div class="card mb-4 border-danger">
+                        <div class="card-header bg-danger text-white">
+                            <h5 class="mb-0"><i class="bi bi-arrow-left-circle me-2"></i>Dados Antigos</h5>
+                        </div>
+                        <div class="card-body">
+                            <pre class="bg-light p-3 rounded"><code>@ViewBag.DadosAntigos</code></pre>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(ViewBag.DadosNovos))
+            {
+                <div class="col-md-6">
+                    <div class="card mb-4 border-success">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="bi bi-arrow-right-circle me-2"></i>Dados Novos</h5>
+                        </div>
+                        <div class="card-body">
+                            <pre class="bg-light p-3 rounded"><code>@ViewBag.DadosNovos</code></pre>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- User Agent -->
+    @if (!string.IsNullOrEmpty(ViewBag.UserAgent))
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-browser-chrome me-2"></i>Informações do Navegador</h5>
+            </div>
+            <div class="card-body">
+                <code class="d-block">@ViewBag.UserAgent</code>
+            </div>
+        </div>
+    }
+
+    <!-- Botão Voltar -->
+    <div class="row">
+        <div class="col-12">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Voltar para Lista
+            </a>
+        </div>
+    </div>
+</div>

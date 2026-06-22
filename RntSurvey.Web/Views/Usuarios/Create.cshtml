@@ -1,0 +1,157 @@
+@model RntSurvey.Application.DTOs.Usuario.UsuarioCreateDto
+@{
+    ViewData["Title"] = "Novo Utilizador";
+    var areas = ViewBag.Areas as IEnumerable<RntSurvey.Application.DTOs.Area.AreaDto>;
+    var roles = ViewBag.Roles as IEnumerable<dynamic>;
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>Novo Utilizador</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Username" class="form-label">Username (AD) *</label>
+                                    <div class="input-group">
+                                        <input asp-for="Username" class="form-control" placeholder="Digite para pesquisar no AD" id="usernameInput" autocomplete="off" />
+                                        <button type="button" class="btn btn-outline-secondary" onclick="searchAD()">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                    <span asp-validation-for="Username" class="text-danger"></span>
+                                    <div id="searchResults" class="list-group mt-2" style="display:none;"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Nome" class="form-label">Nome Completo *</label>
+                                    <input asp-for="Nome" class="form-control" id="nomeInput" />
+                                    <span asp-validation-for="Nome" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Email" class="form-label">Email *</label>
+                                    <input asp-for="Email" class="form-control" id="emailInput" />
+                                    <span asp-validation-for="Email" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Role" class="form-label">Role *</label>
+                                    <select asp-for="Role" class="form-select" asp-items="@(new SelectList(roles, "Value", "Text"))">
+                                    </select>
+                                    <span asp-validation-for="Role" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="AreaId" class="form-label">Área</label>
+                                    <select asp-for="AreaId" class="form-select">
+                                        <option value="">Selecione...</option>
+                                        @if (areas != null)
+                                        {
+                                            @foreach (var area in areas)
+                                            {
+                                                <option value="@area.Id">@area.Nome</option>
+                                            }
+                                        }
+                                    </select>
+                                    <span asp-validation-for="AreaId" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3 mt-4">
+                                    <div class="form-check">
+                                        <input asp-for="Ativo" class="form-check-input" checked />
+                                        <label asp-for="Ativo" class="form-check-label">Utilizador Ativo</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>Criar Utilizador
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        let searchTimeout;
+        
+        document.getElementById('usernameInput').addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            const term = this.value;
+            
+            if (term.length >= 3) {
+                searchTimeout = setTimeout(() => searchAD(), 500);
+            } else {
+                document.getElementById('searchResults').style.display = 'none';
+            }
+        });
+
+        function searchAD() {
+            const term = document.getElementById('usernameInput').value;
+            if (term.length < 3) return;
+
+            fetch(`/Usuarios/SearchAd?term=${encodeURIComponent(term)}`)
+                .then(response => response.json())
+                .then(data => {
+                    const resultsDiv = document.getElementById('searchResults');
+                    resultsDiv.innerHTML = '';
+                    
+                    if (data.length > 0) {
+                        resultsDiv.style.display = 'block';
+                        data.forEach(user => {
+                            const item = document.createElement('a');
+                            item.href = '#';
+                            item.className = 'list-group-item list-group-item-action';
+                            item.innerHTML = `<strong>${user.nome}</strong><br><small>${user.username} - ${user.email}</small>`;
+                            item.onclick = function(e) {
+                                e.preventDefault();
+                                selectUser(user);
+                            };
+                            resultsDiv.appendChild(item);
+                        });
+                    } else {
+                        resultsDiv.style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro ao pesquisar no AD:', error);
+                });
+        }
+
+        function selectUser(user) {
+            document.getElementById('usernameInput').value = user.username;
+            document.getElementById('nomeInput').value = user.nome;
+            document.getElementById('emailInput').value = user.email;
+            document.getElementById('searchResults').style.display = 'none';
+        }
+    </script>
+}

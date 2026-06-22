@@ -1,0 +1,345 @@
+@model RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto
+@using RntSurvey.Application.DTOs.Inquerito
+@using RntSurvey.Application.DTOs.GrupoQuestoes
+@using RntSurvey.Application.DTOs.Questao
+@{
+    ViewData["Title"] = "Ordenar Questões e Indicadores";
+}
+
+@functions {
+    public class ItemOrdenacao
+    {
+        public string Tipo { get; set; } = "";
+        public GrupoQuestoesDto? Indicador { get; set; }
+        public QuestaoDto? Questao { get; set; }
+        public int Ordem { get; set; }
+    }
+
+    public List<ItemOrdenacao> ObterItensOrdenados(InqueritoDetailDto inquerito)
+    {
+        var itens = new List<ItemOrdenacao>();
+        
+        // Adicionar indicadores
+        if (inquerito.GruposIndicadores != null)
+        {
+            foreach (var grupo in inquerito.GruposIndicadores)
+            {
+                itens.Add(new ItemOrdenacao 
+                { 
+                    Tipo = "indicador", 
+                    Indicador = grupo, 
+                    Ordem = grupo.Ordem 
+                });
+            }
+        }
+        
+        // Adicionar questões independentes (usar OrdemGlobal se disponível, senão Ordem + offset)
+        if (inquerito.Questoes != null)
+        {
+            foreach (var questao in inquerito.Questoes.Where(q => q.GrupoQuestoesId == null))
+            {
+                // Usar OrdemGlobal se estiver definido, senão usar Ordem + 1000
+                var ordem = questao.OrdemGlobal ?? (questao.Ordem + 1000);
+                itens.Add(new ItemOrdenacao 
+                { 
+                    Tipo = "questao", 
+                    Questao = questao, 
+                    Ordem = ordem
+                });
+            }
+        }
+        
+        return itens.OrderBy(i => i.Ordem).ToList();
+    }
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-arrow-down-up me-2"></i>Ordenar - @Model.Titulo</h2>
+        <div>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Voltar
+            </a>
+            <button type="button" class="btn btn-success" onclick="salvarOrdem()">
+                <i class="bi bi-check-lg me-1"></i>Salvar Ordem
+            </button>
+        </div>
+    </div>
+
+    @if (Model.TemIndicadores && Model.GruposIndicadores?.Any() == true)
+    {
+        <div class="alert alert-info mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Modo Indicadores:</strong> Arraste os indicadores para reordená-los. 
+            As questões dentro de cada indicador também podem ser reordenadas.
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-arrow-down-up me-2"></i>Ordem Geral (Indicadores e Questões)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="listaItens" class="list-group">
+                            @foreach (var item in ObterItensOrdenados(Model))
+                            {
+                                @if (item.Tipo == "indicador")
+                                {
+                                    var grupo = item.Indicador!;
+                                    <div class="list-group-item mb-3 border-2 border-primary" data-id="@grupo.Id" data-tipo="indicador">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi bi-grip-vertical me-2 text-primary" style="cursor: grab; font-size: 1.2rem;"></i>
+                                                <span class="badge bg-primary me-2">@grupo.Ordem</span>
+                                                <i class="bi bi-graph-up me-2"></i>
+                                                <strong>@(grupo.TituloPersonalizado ?? grupo.IndicadorNome)</strong>
+                                            </div>
+                                            <span class="badge bg-secondary">@grupo.Questoes?.Count() questões</span>
+                                        </div>
+                                        
+                                        @if (grupo.Questoes?.Any() == true)
+                                        {
+                                            <div class="list-group list-group-flush ms-4 mt-2" id="questoes-indicador-@grupo.Id">
+                                                @foreach (var questao in grupo.Questoes.OrderBy(q => q.Ordem))
+                                                {
+                                                    <div class="list-group-item py-2" data-id="@questao.Id" data-tipo="questao" data-indicador="@grupo.Id">
+                                                        <div class="d-flex align-items-center">
+                                                            <i class="bi bi-grip-vertical me-2 text-muted" style="cursor: grab;"></i>
+                                                            <span class="badge bg-light text-dark me-2">@questao.Ordem</span>
+                                                            <span class="text-truncate" style="max-width: 400px;">@questao.Texto</span>
+                                                            @if (questao.Obrigatoria)
+                                                            {
+                                                                <span class="badge bg-danger ms-2">Obrigatória</span>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    var questao = item.Questao!;
+                                    <div class="list-group-item" data-id="@questao.Id" data-tipo="questao" data-indicador="0">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-grip-vertical me-2 text-success" style="cursor: grab; font-size: 1.2rem;"></i>
+                                            <span class="badge bg-success me-2">@questao.Ordem</span>
+                                            <i class="bi bi-question-circle me-2"></i>
+                                            <span class="text-truncate" style="max-width: 500px;">@questao.Texto</span>
+                                            @if (questao.Obrigatoria)
+                                            {
+                                                <span class="badge bg-danger ms-2">Obrigatória</span>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Instruções</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2"><i class="bi bi-grip-vertical me-2"></i>Arraste para reordenar</li>
+                            <li class="mb-2"><i class="bi bi-graph-up me-2 text-primary"></i>Indicadores (azul)</li>
+                            <li class="mb-2"><i class="bi bi-question-circle me-2 text-success"></i>Questões independentes (verde)</li>
+                            <li class="mb-2"><i class="bi bi-arrow-down-up me-2"></i>Misture indicadores e questões</li>
+                            <li><i class="bi bi-check-lg me-2"></i>Clique em Salvar para aplicar</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Modo Simples:</strong> Arraste as questões para reordená-las.
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-question-circle me-2"></i>Questões</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="listaQuestoes" class="list-group">
+                            @foreach (var questao in Model.Questoes.OrderBy(q => q.Ordem))
+                            {
+                                <div class="list-group-item" data-id="@questao.Id" data-tipo="questao">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-grip-vertical me-2 text-success" style="cursor: grab; font-size: 1.2rem;"></i>
+                                        <span class="badge bg-success me-2">@questao.Ordem</span>
+                                        <span class="text-truncate" style="max-width: 500px;">@questao.Texto</span>
+                                        @if (questao.Obrigatoria)
+                                        {
+                                            <span class="badge bg-danger ms-2">Obrigatória</span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ordenar itens principais (indicadores e questões independentes misturados)
+            var listaItens = document.getElementById('listaItens');
+            if (listaItens) {
+                new Sortable(listaItens, {
+                    handle: '.bi-grip-vertical',
+                    animation: 150,
+                    onEnd: atualizarNumeracao
+                });
+            }
+
+            // Ordenar questões dentro de cada indicador
+            document.querySelectorAll('[id^="questoes-indicador-"]').forEach(function(el) {
+                new Sortable(el, {
+                    handle: '.bi-grip-vertical',
+                    animation: 150,
+                    group: 'questoes-indicador',
+                    onEnd: atualizarNumeracaoQuestoes
+                });
+            });
+
+            // Ordenar questões simples
+            var listaQuestoes = document.getElementById('listaQuestoes');
+            if (listaQuestoes) {
+                new Sortable(listaQuestoes, {
+                    handle: '.bi-grip-vertical',
+                    animation: 150,
+                    onEnd: atualizarNumeracao
+                });
+            }
+        });
+
+        function atualizarNumeracao() {
+            // Atualizar numeração dos itens principais (indicadores e questões independentes)
+            var itens = document.querySelectorAll('#listaItens > div[data-tipo]');
+            itens.forEach(function(item, idx) {
+                var badge = item.querySelector('.badge.bg-primary, .badge.bg-success');
+                if (badge) badge.textContent = idx + 1;
+            });
+        }
+
+        function atualizarNumeracaoQuestoes() {
+            // Atualizar numeração das questões dentro de cada indicador
+            document.querySelectorAll('[id^="questoes-indicador-"]').forEach(function(lista) {
+                var questoes = lista.querySelectorAll(':scope > div');
+                questoes.forEach(function(q, idx) {
+                    var badge = q.querySelector('.badge.bg-light');
+                    if (badge) badge.textContent = idx + 1;
+                });
+            });
+        }
+
+        function salvarOrdem() {
+            var inqueritoId = @Model.Id;
+            var temIndicadores = @(Model.TemIndicadores ? "true" : "false");
+
+            if (temIndicadores) {
+                // Coletar ordem dos indicadores e questões independentes (misturados)
+                var ordemIndicadores = [];
+                var ordemQuestoesIndependentes = [];
+                
+                document.querySelectorAll('#listaItens > div[data-tipo]').forEach(function(item, idx) {
+                    if (item.dataset.tipo === 'indicador') {
+                        ordemIndicadores.push({
+                            id: parseInt(item.dataset.id),
+                            ordem: idx + 1
+                        });
+                    } else {
+                        // Questão independente - usar ordem negativa ou offset para identificar posição
+                        ordemQuestoesIndependentes.push({
+                            id: parseInt(item.dataset.id),
+                            ordem: idx + 1
+                        });
+                    }
+                });
+
+                // Coletar ordem das questões dentro de cada indicador
+                var ordemQuestoesIndicadores = [];
+                document.querySelectorAll('[id^="questoes-indicador-"] > div').forEach(function(q) {
+                    ordemQuestoesIndicadores.push(parseInt(q.dataset.id));
+                });
+
+                // Enviar para o servidor com posições
+                Promise.all([
+                    fetch('/Inqueritos/ReordenarIndicadores', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify({ inqueritoId: inqueritoId, itens: ordemIndicadores })
+                    }),
+                    fetch('/Inqueritos/ReordenarQuestoes', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify({ inqueritoId: inqueritoId, itens: ordemQuestoesIndependentes })
+                    })
+                ])
+                .then(responses => Promise.all(responses.map(r => r.json())))
+                .then(data => {
+                    if (data.every(d => d.success)) {
+                        alert('Ordem salva com sucesso!');
+                        window.location.href = '/Inqueritos/Details/' + inqueritoId;
+                    } else {
+                        alert('Erro ao salvar: ' + data.find(d => !d.success).message);
+                    }
+                })
+                .catch(err => {
+                    alert('Erro: ' + err.message);
+                });
+            } else {
+                // Modo simples - apenas questões
+                var questoes = [];
+                document.querySelectorAll('#listaQuestoes > div').forEach(function(q, idx) {
+                    questoes.push({ id: parseInt(q.dataset.id), ordem: idx + 1 });
+                });
+
+                fetch('/Inqueritos/ReordenarQuestoes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify({ inqueritoId: inqueritoId, itens: questoes })
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Ordem salva com sucesso!');
+                        window.location.href = '/Inqueritos/Details/' + inqueritoId;
+                    } else {
+                        alert('Erro: ' + data.message);
+                    }
+                })
+                .catch(err => {
+                    alert('Erro: ' + err.message);
+                });
+            }
+        }
+    </script>
+}

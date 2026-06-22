@@ -1,0 +1,45 @@
+@model RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto
+@{
+    ViewData["Title"] = "Fora do Período";
+    Layout = "_LayoutPublico";
+}
+
+<div class="public-survey-container">
+    <div class="text-center">
+        <i class="bi bi-calendar-x display-1 text-warning"></i>
+        <h1 class="mt-4">Fora do Período</h1>
+        <p class="lead text-muted">Este inquérito não está disponível no momento.</p>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-body text-center">
+            <h5>@Model.Titulo</h5>
+            <p class="text-muted mt-3">
+                <i class="bi bi-calendar3 me-2"></i>
+                Período de resposta: 
+                <strong>@Model.DataInicio.ToString("dd/MM/yyyy")</strong> a 
+                <strong>@Model.DataFim.ToString("dd/MM/yyyy")</strong>
+            </p>
+            
+            @if (DateTime.UtcNow < Model.DataInicio)
+            {
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-clock me-2"></i>
+                    O inquérito ainda não iniciou. Por favor, volte mais tarde.
+                </div>
+            }
+            else if (DateTime.UtcNow > Model.DataFim)
+            {
+                <div class="alert alert-warning mt-3">
+                    <i class="bi bi-check-circle me-2"></i>
+                    O período de respostas já terminou.
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <i class="bi bi-shield-check display-4 text-primary"></i>
+        <p class="mt-3 text-muted">RNT-EP - Plataforma de Inquéritos</p>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+@model IEnumerable<RntSurvey.Application.DTOs.Area.AreaDto>
+@{
+    ViewData["Title"] = "Áreas";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-building me-2"></i>Áreas</h2>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Nova Área
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nome</th>
+                            <th>Descrição</th>
+                            <th class="text-center">Colaboradores</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><code>@item.Codigo</code></td>
+                                <td>@item.Nome</td>
+                                <td>@(item.Descricao ?? "-")</td>
+                                <td class="text-center">
+                                    @if (item.TotalColaboradores > 0)
+                                    {
+                                        <span class="badge bg-info">@item.TotalColaboradores</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">N/A</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Ativa)
+                                    {
+                                        <span class="badge bg-success">Ativa</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inativa</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

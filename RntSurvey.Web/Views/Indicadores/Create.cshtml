@@ -1,0 +1,53 @@
+@model RntSurvey.Application.DTOs.Indicador.IndicadorCreateDto
+@{
+    ViewData["Title"] = "Novo Indicador";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Novo Indicador</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Nome" class="form-label">Nome *</label>
+                            <input asp-for="Nome" class="form-control" placeholder="Ex: Satisfação Geral" />
+                            <span asp-validation-for="Nome" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Descricao" class="form-label">Descrição</label>
+                            <textarea asp-for="Descricao" class="form-control" rows="3" placeholder="Descreva o objetivo deste indicador..."></textarea>
+                            <span asp-validation-for="Descricao" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="FormulaCalculo" class="form-label">Fórmula de Cálculo</label>
+                            <input asp-for="FormulaCalculo" class="form-control" placeholder="Ex: AVG(Q1,Q2,Q3) ou deixe em branco" />
+                            <span asp-validation-for="FormulaCalculo" class="text-danger"></span>
+                            <small class="text-muted">Fórmula opcional para cálculo automático do indicador nos resultados.</small>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>Guardar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

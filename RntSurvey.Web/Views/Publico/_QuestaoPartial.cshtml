@@ -1,0 +1,98 @@
+@model (RntSurvey.Application.DTOs.Questao.QuestaoDto Questao, int Numero, string Tipo)
+
+@{
+    var questao = Model.Questao;
+    var num = Model.Numero;
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex align-items-start mb-3">
+            <span class="badge bg-primary me-3 p-2">@num</span>
+            <div>
+                <h6 class="mb-1">@questao.Texto</h6>
+                @if (questao.Obrigatoria)
+                {
+                    <small class="text-danger">* Obrigatória</small>
+                }
+            </div>
+        </div>
+
+        <input type="hidden" name="Respostas[@(num-1)].QuestaoId" value="@questao.Id" />
+
+        @switch (questao.TipoPergunta)
+        {
+            case RntSurvey.Domain.Enums.TipoPergunta.EscolhaUnica:
+                <div class="ms-4">
+                    @foreach (var opcao in questao.OpcoesResposta.OrderBy(o => o.Ordem))
+                    {
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio"
+                                   name="Respostas[@(num-1)].OpcaoRespostaId"
+                                   value="@opcao.Id"
+                                   id="q@(questao.Id)_o@(opcao.Id)"
+                                   @(questao.Obrigatoria ? "required" : "") />
+                            <label class="form-check-label" for="q@(questao.Id)_o@(opcao.Id)">
+                                @opcao.Texto
+                            </label>
+                        </div>
+                    }
+                </div>
+                break;
+
+            case RntSurvey.Domain.Enums.TipoPergunta.EscolhaMultipla:
+                <div class="ms-4">
+                    @foreach (var opcao in questao.OpcoesResposta.OrderBy(o => o.Ordem))
+                    {
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox"
+                                   name="Respostas[@(num-1)].OpcoesSelecionadas"
+                                   value="@opcao.Id"
+                                   id="q@(questao.Id)_o@(opcao.Id)" />
+                            <label class="form-check-label" for="q@(questao.Id)_o@(opcao.Id)">
+                                @opcao.Texto
+                            </label>
+                        </div>
+                    }
+                </div>
+                break;
+
+            case RntSurvey.Domain.Enums.TipoPergunta.TextoLivre:
+                <div class="ms-4">
+                    <textarea class="form-control"
+                              name="Respostas[@(num-1)].ValorTexto"
+                              rows="3"
+                              placeholder="Digite a sua resposta..."
+                              @(questao.Obrigatoria ? "required" : "")></textarea>
+                </div>
+                break;
+
+            case RntSurvey.Domain.Enums.TipoPergunta.EscalaAvaliacao:
+                <div class="ms-4">
+                    <div class="d-flex flex-wrap gap-2">
+                        @{
+                            var opcoesEscala = questao.OpcoesResposta.OrderBy(o => o.Ordem).ToList();
+                            for (int i = 0; i < opcoesEscala.Count; i++)
+                            {
+                                var opcao = opcoesEscala[i];
+                                var valorNumerico = i + 1; // Valor numérico baseado na ordem (1, 2, 3, 4, 5...)
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input escala-avaliacao" type="radio"
+                                           name="Respostas[@(num-1)].OpcaoRespostaId"
+                                           value="@opcao.Id"
+                                           data-valor="@valorNumerico"
+                                           id="q@(questao.Id)_o@(opcao.Id)"
+                                           @(questao.Obrigatoria ? "required" : "") />
+                                    <label class="form-check-label" for="q@(questao.Id)_o@(opcao.Id)">
+                                        @opcao.Texto
+                                    </label>
+                                </div>
+                            }
+                        }
+                    </div>
+                    <input type="hidden" name="Respostas[@(num-1)].ValorNumerico" id="valorNumerico_@(questao.Id)" />
+                </div>
+                break;
+        }
+    </div>
+</div>

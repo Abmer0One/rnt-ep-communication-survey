@@ -1,0 +1,117 @@
+@model IEnumerable<RntSurvey.Application.DTOs.Inquerito.InqueritoDto>
+@{
+    ViewData["Title"] = "Inquéritos";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-clipboard-check me-2"></i>Inquéritos</h2>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Novo Inquérito
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Área</th>
+                            <th>Período</th>
+                            <th>Respostas</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@item.Titulo</strong>
+                                        @if (!string.IsNullOrEmpty(item.Descricao))
+                                        {
+                                            <br /><small class="text-muted">@item.Descricao</small>
+                                        }
+                                    </td>
+                                    <td>@item.AreaNome</td>
+                                    <td>
+                                        <small>
+                                            <i class="bi bi-calendar3 me-1"></i>
+                                            @item.DataInicio.ToString("dd/MM/yyyy") - @item.DataFim.ToString("dd/MM/yyyy")
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@item.TotalRespostas</span>
+                                    </td>
+                                    <td>
+                                        @if (item.Ativo && item.DataInicio <= DateTime.UtcNow && item.DataFim >= DateTime.UtcNow)
+                                        {
+                                            <span class="badge bg-success">Ativo</span>
+                                        }
+                                        else if (item.DataInicio > DateTime.UtcNow)
+                                        {
+                                            <span class="badge bg-warning">Agendado</span>
+                                        }
+                                        else if (item.DataFim < DateTime.UtcNow)
+                                        {
+                                            <span class="badge bg-secondary">Encerrado</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Inativo</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Detalhes">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a asp-controller="Resultados" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-success" title="Resultados">
+                                            <i class="bi bi-graph-up"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-info" title="Copiar Link Público" onclick="copyLink('@item.TokenPublico')">
+                                            <i class="bi bi-link-45deg"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                    <h5>Nenhum inquérito encontrado</h5>
+                                    <p>Clique em "Novo Inquérito" para criar o primeiro.</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyLink(token) {
+            var link = window.location.origin + '/survey/' + token;
+            
+            // Usar sempre fallback para evitar problemas com HTTPS/HTTP
+            fallbackCopyLink(link);
+        }
+        
+        function fallbackCopyLink(text) {
+            // Usar prompt que funciona em todos os browsers
+            window.prompt('Copie o link (Ctrl+C):', text);
+        }
+    </script>
+}

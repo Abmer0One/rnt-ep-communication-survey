@@ -1,0 +1,263 @@
+@model RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto
+@{
+    ViewData["Title"] = "Configurar Indicadores";
+    var indicadoresDisponiveis = ViewBag.IndicadoresDisponiveis as IEnumerable<RntSurvey.Application.DTOs.Indicador.IndicadorDto> ?? new List<RntSurvey.Application.DTOs.Indicador.IndicadorDto>();
+    var gruposIndicadores = ViewBag.GruposIndicadores as IEnumerable<RntSurvey.Application.DTOs.GrupoQuestoes.GrupoQuestoesDto> ?? new List<RntSurvey.Application.DTOs.GrupoQuestoes.GrupoQuestoesDto>();
+}
+
+<div class="container-fluid">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Inquéritos</a></li>
+            <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.Id">@Model.Titulo</a></li>
+            <li class="breadcrumb-item active">Configurar Indicadores</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-graph-up me-2"></i>Configurar Indicadores</h2>
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="temIndicadores" @(Model.TemIndicadores ? "checked" : "")>
+            <label class="form-check-label" for="temIndicadores">Usar Indicadores</label>
+        </div>
+    </div>
+
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        <strong>Como funciona:</strong> Os indicadores permitem agrupar questões relacionadas (ex: "Satisfação Geral").
+        Questões independentes não associadas a indicadores aparecerão separadamente.
+    </div>
+
+    @if (!Model.TemIndicadores)
+    {
+        <div class="alert alert-warning" id="msgDesativado">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Ative "Usar Indicadores" para configurar grupos de questões.
+        </div>
+    }
+
+    <div id="areaIndicadores" class="@(Model.TemIndicadores ? "" : "d-none")">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Adicionar Indicador</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Indicador Disponível</label>
+                            <select id="indicadorSelect" class="form-select">
+                                <option value="">Selecione...</option>
+                                @foreach (var ind in indicadoresDisponiveis.Where(i => i.Ativo && !gruposIndicadores.Any(g => g.IndicadorId == i.Id)))
+                                {
+                                    <option value="@ind.Id">@ind.Nome</option>
+                                }
+                            </select>
+                        </div>
+                        <button type="button" id="btnAdicionar" class="btn btn-primary w-100" disabled>
+                            <i class="bi bi-plus-lg me-1"></i>Adicionar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <a asp-controller="Indicadores" asp-action="Index" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-gear me-1"></i>Gerir Indicadores
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-list-ol me-2"></i>Indicadores no Inquérito</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (!gruposIndicadores.Any())
+                        {
+                            <div class="text-center text-muted py-5">
+                                <i class="bi bi-inbox display-4"></i>
+                                <p class="mt-3">Nenhum indicador adicionado ainda.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="list-group" id="listaIndicadores">
+                                @foreach (var grupo in gruposIndicadores.OrderBy(g => g.Ordem))
+                                {
+                                    <div class="list-group-item d-flex justify-content-between align-items-center" data-id="@grupo.Id">
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge bg-primary me-3">@grupo.Ordem</span>
+                                            <div>
+                                                <h6 class="mb-0">@grupo.IndicadorNome</h6>
+                                                <small class="text-muted">@grupo.TotalQuestoes questões</small>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <button type="button" class="btn btn-sm btn-outline-primary me-1 btn-subir" @(grupo.Ordem == 1 ? "disabled" : "")>
+                                                <i class="bi bi-arrow-up"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-primary me-1 btn-descer" @(grupo.Ordem == gruposIndicadores.Count() ? "disabled" : "")>
+                                                <i class="bi bi-arrow-down"></i>
+                                            </button>
+                                            @if (grupo.TotalQuestoes == 0)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-outline-danger btn-remover" data-id="@grupo.Id">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Voltar ao Inquérito
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const inqueritoId = @Model.Id;
+
+        // Toggle Usar Indicadores
+        document.getElementById('temIndicadores').addEventListener('change', async function() {
+            const ativar = this.checked;
+            try {
+                const response = await fetch('/Inqueritos/AtivarIndicadores', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                    },
+                    body: `inqueritoId=${inqueritoId}&ativar=${ativar}`
+                });
+                const data = await response.json();
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.message);
+                    this.checked = !ativar;
+                }
+            } catch (error) {
+                alert('Erro ao atualizar: ' + error);
+                this.checked = !ativar;
+            }
+        });
+
+        // Habilitar/desabilitar botão adicionar
+        document.getElementById('indicadorSelect').addEventListener('change', function() {
+            document.getElementById('btnAdicionar').disabled = !this.value;
+        });
+
+        // Adicionar indicador
+        document.getElementById('btnAdicionar').addEventListener('click', async function() {
+            const indicadorId = document.getElementById('indicadorSelect').value;
+            if (!indicadorId) return;
+
+            try {
+                const response = await fetch('/Inqueritos/AdicionarIndicador', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                    },
+                    body: `inqueritoId=${inqueritoId}&indicadorId=${indicadorId}`
+                });
+                const data = await response.json();
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('Erro ao adicionar: ' + error);
+            }
+        });
+
+        // Remover indicador
+        document.querySelectorAll('.btn-remover').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                if (!confirm('Tem certeza que deseja remover este indicador?')) return;
+
+                const grupoId = this.dataset.id;
+                try {
+                    const response = await fetch('/Inqueritos/RemoverIndicador', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                        },
+                        body: `grupoId=${grupoId}`
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                } catch (error) {
+                    alert('Erro ao remover: ' + error);
+                }
+            });
+        });
+
+        // Reordenar - Subir
+        document.querySelectorAll('.btn-subir').forEach(btn => {
+            btn.addEventListener('click', function() {
+                reordenar('subir', this);
+            });
+        });
+
+        // Reordenar - Descer
+        document.querySelectorAll('.btn-descer').forEach(btn => {
+            btn.addEventListener('click', function() {
+                reordenar('descer', this);
+            });
+        });
+
+        async function reordenar(direcao, btn) {
+            const item = btn.closest('.list-group-item');
+            const lista = document.getElementById('listaIndicadores');
+            const items = Array.from(lista.children);
+            const index = items.indexOf(item);
+
+            if (direcao === 'subir' && index > 0) {
+                lista.insertBefore(item, items[index - 1]);
+            } else if (direcao === 'descer' && index < items.length - 1) {
+                lista.insertBefore(item, items[index + 2]);
+            }
+
+            // Atualizar ordem no servidor
+            const novaOrdem = Array.from(lista.children).map(el => parseInt(el.dataset.id));
+            try {
+                const response = await fetch('/Inqueritos/ReordenarIndicadores', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                    },
+                    body: JSON.stringify(novaOrdem)
+                });
+                const data = await response.json();
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('Erro ao reordenar: ' + error);
+            }
+        }
+    </script>
+}

@@ -1,0 +1,67 @@
+@model RntSurvey.Application.DTOs.Questao.QuestaoDto
+@{
+    ViewData["Title"] = "Remover Questão";
+    var inquerito = ViewBag.Inquerito as RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto;
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Confirmar Remoção</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Tem certeza que deseja remover esta questão? Esta ação não pode ser desfeita.
+                    </div>
+
+                    <dl class="row mb-4">
+                        <dt class="col-sm-3">Inquérito</dt>
+                        <dd class="col-sm-9">@inquerito?.Titulo</dd>
+                        <dt class="col-sm-3">Texto</dt>
+                        <dd class="col-sm-9">@Model.Texto</dd>
+                        <dt class="col-sm-3">Tipo</dt>
+                        <dd class="col-sm-9">@Model.TipoPergunta</dd>
+                        <dt class="col-sm-3">Obrigatória</dt>
+                        <dd class="col-sm-9">
+                            @if (Model.Obrigatoria)
+                            {
+                                <span class="badge bg-danger">Sim</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Não</span>
+                            }
+                        </dd>
+                        @if (Model.OpcoesResposta.Any())
+                        {
+                            <dt class="col-sm-3">Opções</dt>
+                            <dd class="col-sm-9">
+                                <ul class="list-unstyled mb-0">
+                                    @foreach (var opcao in Model.OpcoesResposta)
+                                    {
+                                        <li>- @opcao.Texto</li>
+                                    }
+                                </ul>
+                            </dd>
+                        }
+                    </dl>
+
+                    <form asp-action="Delete">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <div class="d-flex justify-content-between">
+                            <a asp-controller="Inqueritos" asp-action="Details" asp-route-id="@Model.InqueritoId" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i>Remover Questão
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

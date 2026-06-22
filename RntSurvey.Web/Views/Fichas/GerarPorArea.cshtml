@@ -1,0 +1,221 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Gerar Fichas por Área";
+    var inquerito = ViewBag.Inquerito as RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto;
+    var areas = ViewBag.Areas as List<RntSurvey.Application.DTOs.Area.AreaDto>;
+}
+
+<div class="container-fluid">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/Inqueritos">Inquéritos</a></li>
+            <li class="breadcrumb-item"><a href="/Inqueritos/Details/@inquerito.Id">@inquerito.Titulo</a></li>
+            <li class="breadcrumb-item active">Gerar Fichas por Área</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-files me-2"></i>Gerar Fichas por Área</h2>
+        <a href="/Inqueritos/Details/@inquerito.Id" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+
+    @if (TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["Erro"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["Sucesso"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-building me-2"></i>Selecione a Área</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-4">
+                        Selecione a área para a qual deseja gerar fichas. O sistema gerará o número de fichas 
+                        conforme configurado no cadastro da área.
+                    </p>
+
+                    <form asp-action="GerarPorAreaPost" method="post" id="formGerar">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="inqueritoId" value="@inquerito.Id" />
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Área</label>
+                            <select name="areaId" id="areaSelect" class="form-select form-select-lg" required>
+                                <option value="">-- Selecione uma área --</option>
+                                @foreach (var area in areas)
+                                {
+                                    <option value="@area.Id" data-colaboradores="@area.TotalColaboradores" data-nome="@area.Nome">
+                                        @area.Codigo - @area.Nome (@area.TotalColaboradores colaboradores)
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div id="areaInfo" class="alert alert-info d-none">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Área selecionada:</strong>
+                                    <p id="areaNome" class="fs-5 mb-0"></p>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <strong>Fichas a gerar:</strong>
+                                    <p id="fichasGerar" class="fs-3 text-primary mb-0"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="apagarExistentes" id="apagarExistentes" value="true">
+                                <label class="form-check-label text-danger" for="apagarExistentes">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>Apagar fichas existentes desta área antes de gerar novas
+                                </label>
+                            </div>
+                            <small class="text-muted">Marque esta opção se deseja substituir as fichas existentes.</small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" id="btnGerar" class="btn btn-primary btn-lg flex-grow-1" disabled>
+                                <i class="bi bi-file-earmark-pdf me-2"></i>Gerar Fichas
+                            </button>
+                            <a href="/Fichas/DownloadPorArea/@inquerito.Id" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-download me-2"></i>Ver Fichas Geradas
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabela de áreas configuradas -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-table me-2"></i>Áreas Configuradas</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome da Área</th>
+                                <th class="text-center">Colaboradores</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var area in areas)
+                            {
+                                <tr class="@(area.TotalColaboradores == 0 ? "table-warning" : "")">
+                                    <td><span class="badge bg-secondary">@area.Codigo</span></td>
+                                    <td>@area.Nome</td>
+                                    <td class="text-center">
+                                        @if (area.TotalColaboradores == 0)
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-exclamation-triangle me-1"></i>Não configurado
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-info">@area.TotalColaboradores</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        @if (area.TotalColaboradores > 0)
+                                        {
+                                            <span class="badge bg-success">Pronto para gerar</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Configurar</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Informações</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted">Inquérito</label>
+                        <p class="fw-bold">@inquerito.Titulo</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted">Áreas Disponíveis</label>
+                        <p class="fw-bold">@areas.Count(a => a.TotalColaboradores > 0) de @areas.Count</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted">Total de Fichas Possíveis</label>
+                        <p class="fw-bold text-primary fs-4">@areas.Sum(a => a.TotalColaboradores)</p>
+                    </div>
+                    
+                    @if (areas.Any(a => a.TotalColaboradores == 0))
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Algumas áreas não têm colaboradores configurados.
+                            <a href="/Areas" class="alert-link d-block">Configurar áreas</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('areaSelect').addEventListener('change', function() {
+            var selectedOption = this.options[this.selectedIndex];
+            var colaboradores = selectedOption.dataset.colaboradores;
+            var btnGerar = document.getElementById('btnGerar');
+            var areaInfo = document.getElementById('areaInfo');
+            
+            if (this.value && colaboradores > 0) {
+                btnGerar.disabled = false;
+                areaInfo.classList.remove('d-none');
+                document.getElementById('areaNome').textContent = selectedOption.textContent.split('(')[0].trim();
+                document.getElementById('fichasGerar').textContent = colaboradores;
+            } else if (this.value && colaboradores == 0) {
+                btnGerar.disabled = true;
+                areaInfo.classList.add('d-none');
+                alert('Esta área não tem colaboradores configurados. Configure primeiro em Gestão de Áreas.');
+            } else {
+                btnGerar.disabled = true;
+                areaInfo.classList.add('d-none');
+            }
+        });
+
+        document.getElementById('formGerar').addEventListener('submit', function(e) {
+            var areaSelect = document.getElementById('areaSelect');
+            var selectedOption = areaSelect.options[areaSelect.selectedIndex];
+            var colaboradores = selectedOption.dataset.colaboradores;
+            
+            if (!confirm('Confirma a geração de ' + colaboradores + ' fichas para a área selecionada?')) {
+                e.preventDefault();
+            }
+        });
+    </script>
+}

@@ -1,0 +1,310 @@
+@model RntSurvey.Application.DTOs.Questao.QuestaoCreateDto
+@{
+    ViewData["Title"] = "Nova Questão";
+    var inquerito = ViewBag.Inquerito as RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto;
+    var tiposPergunta = ViewBag.TiposPergunta as IEnumerable<dynamic>;
+    var tiposGrafico = Enum.GetValues<RntSurvey.Domain.Enums.TipoGrafico>()
+        .Select(t => new { Value = (int)t, Text = t.ToString() })
+        .ToList();
+    var gruposIndicadores = ViewBag.GruposIndicadores as IEnumerable<RntSurvey.Application.DTOs.GrupoQuestoes.GrupoQuestoesDto>;
+    var temIndicadores = gruposIndicadores != null && gruposIndicadores.Any();
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-question-circle me-2"></i>Nova Questão
+                        <small class="text-muted ms-2">- @inquerito?.Titulo</small>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" id="questaoForm">
+                        <input type="hidden" asp-for="InqueritoId" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        @if (temIndicadores)
+                        {
+                            <div class="alert alert-info mb-3">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <strong>Inquérito com Indicadores:</strong> Selecione a que indicador esta questão pertence, ou deixe "Questão Independente".
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="GrupoQuestoesId" class="form-label">Indicador / Grupo</label>
+                                <select asp-for="GrupoQuestoesId" class="form-select">
+                                    <option value="">Questão Independente (sem indicador)</option>
+                                    @foreach (var grupo in gruposIndicadores!)
+                                    {
+                                        <option value="@grupo.Id">@grupo.IndicadorNome</option>
+                                    }
+                                </select>
+                                <small class="text-muted">Questões independentes aparecem fora dos grupos de indicadores.</small>
+                            </div>
+                        }
+
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label asp-for="Texto" class="form-label">Texto da Questão *</label>
+                                    <textarea asp-for="Texto" class="form-control" rows="3" placeholder="Digite a pergunta"></textarea>
+                                    <span asp-validation-for="Texto" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label asp-for="TipoPergunta" class="form-label">Tipo de Pergunta *</label>
+                                    <select asp-for="TipoPergunta" class="form-select" id="tipoPergunta">
+                                        @foreach (var tipo in tiposPergunta)
+                                        {
+                                            <option value="@tipo.Value">@tipo.Text</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="TipoPergunta" class="text-danger"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input asp-for="Obrigatoria" class="form-check-input" />
+                                        <label asp-for="Obrigatoria" class="form-check-label">Resposta Obrigatória</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="opcoesContainer" style="display:none;">
+                            <hr />
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="mb-0"><i class="bi bi-list-check me-2"></i>Opções de Resposta</h6>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="adicionarOpcao()">
+                                    <i class="bi bi-plus-lg me-1"></i>Adicionar Opção
+                                </button>
+                            </div>
+                            <div id="opcoesList">
+                                <!-- Opções serão adicionadas aqui dinamicamente -->
+                            </div>
+                            <input type="hidden" id="opcoesCount" value="0" />
+                        </div>
+
+                        <!-- Configuração do Gráfico -->
+                        <div id="graficoConfigSection">
+                            <hr />
+                            <h6 class="mb-3"><i class="bi bi-bar-chart me-2"></i>Configuração do Gráfico (Resultados)</h6>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label asp-for="TipoGrafico" class="form-label">Tipo de Gráfico</label>
+                                        <select asp-for="TipoGrafico" class="form-select" id="tipoGrafico">
+                                            @foreach (var tipo in tiposGrafico)
+                                            {
+                                                <option value="@tipo.Value">@tipo.Text</option>
+                                            }
+                                        </select>
+                                        <small class="text-muted">Como os resultados serão exibidos</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label asp-for="CorPrimaria" class="form-label">Cor Primária</label>
+                                        <div class="input-group">
+                                            <input type="color" class="form-control form-control-color" id="corPrimariaPicker" value="@Model.CorPrimaria" style="max-width: 50px;" />
+                                            <input asp-for="CorPrimaria" class="form-control" id="corPrimariaInput" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label asp-for="CorSecundaria" class="form-label">Cor Secundária</label>
+                                        <div class="input-group">
+                                            <input type="color" class="form-control form-control-color" id="corSecundariaPicker" value="@Model.CorSecundaria" style="max-width: 50px;" />
+                                            <input asp-for="CorSecundaria" class="form-control" id="corSecundariaInput" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Preview do gráfico -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <small class="text-muted">Pré-visualização:</small>
+                                            <div id="graficoPreview" class="mt-2">
+                                                <canvas id="previewChart" height="100"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-controller="Inqueritos" asp-action="Details" asp-route-id="@Model.InqueritoId" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>Guardar Questão
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        var opcaoIndex = 0;
+        var previewChart = null;
+
+        // Sincronizar color pickers com inputs
+        document.getElementById('corPrimariaPicker').addEventListener('input', function() {
+            document.getElementById('corPrimariaInput').value = this.value;
+            updatePreviewChart();
+        });
+        
+        document.getElementById('corSecundariaPicker').addEventListener('input', function() {
+            document.getElementById('corSecundariaInput').value = this.value;
+            updatePreviewChart();
+        });
+
+        document.getElementById('corPrimariaInput').addEventListener('input', function() {
+            document.getElementById('corPrimariaPicker').value = this.value;
+            updatePreviewChart();
+        });
+
+        document.getElementById('corSecundariaInput').addEventListener('input', function() {
+            document.getElementById('corSecundariaPicker').value = this.value;
+            updatePreviewChart();
+        });
+
+        // Atualizar preview do gráfico
+        function updatePreviewChart() {
+            var tipo = parseInt(document.getElementById('tipoGrafico').value);
+            var corPrimaria = document.getElementById('corPrimariaInput').value;
+            var corSecundaria = document.getElementById('corSecundariaInput').value;
+            
+            var ctx = document.getElementById('previewChart').getContext('2d');
+            
+            if (previewChart) {
+                previewChart.destroy();
+            }
+
+            var chartType = 'pie';
+            if (tipo === 1) chartType = 'pie';
+            else if (tipo === 2) chartType = 'bar';
+            else if (tipo === 3) chartType = 'line';
+            else if (tipo === 4) chartType = 'doughnut';
+            else if (tipo === 5) chartType = 'radar';
+
+            var data = {
+                labels: ['Opção A', 'Opção B', 'Opção C', 'Opção D'],
+                datasets: [{
+                    data: [25, 35, 20, 20],
+                    backgroundColor: [
+                        corPrimaria,
+                        corSecundaria,
+                        adjustColor(corPrimaria, 30),
+                        adjustColor(corSecundaria, 30)
+                    ],
+                    borderWidth: 1
+                }]
+            };
+
+            var options = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    }
+                }
+            };
+
+            if (chartType === 'bar' || chartType === 'line') {
+                options.scales = {
+                    y: { beginAtZero: true }
+                };
+            }
+
+            previewChart = new Chart(ctx, {
+                type: chartType,
+                data: data,
+                options: options
+            });
+        }
+
+        // Ajustar cor (clarear/escurecer)
+        function adjustColor(color, amount) {
+            const hex = color.replace('#', '');
+            const num = parseInt(hex, 16);
+            const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+            const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+            const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+            return '#' + (0x1000000 + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+        // Mostrar/ocultar opções baseado no tipo de pergunta
+        function toggleOpcoes() {
+            var tipo = parseInt(document.getElementById('tipoPergunta').value);
+            var container = document.getElementById('opcoesContainer');
+            var graficoSection = document.getElementById('graficoConfigSection');
+            
+            // Tipos que precisam de opções: 1=EscolhaUnica, 2=EscolhaMultipla, 4=EscalaAvaliacao
+            if (tipo === 1 || tipo === 2 || tipo === 4) {
+                container.style.display = 'block';
+                graficoSection.style.display = 'block';
+                if (document.getElementById('opcoesList').children.length === 0) {
+                    adicionarOpcao();
+                    adicionarOpcao();
+                }
+            } else {
+                container.style.display = 'none';
+                graficoSection.style.display = 'none';
+            }
+        }
+
+        function adicionarOpcao() {
+            var container = document.getElementById('opcoesList');
+            var index = opcaoIndex++;
+            
+            var div = document.createElement('div');
+            div.className = 'input-group mb-2';
+            div.id = 'opcao-' + index;
+            
+            div.innerHTML = `
+                <span class="input-group-text">${index + 1}</span>
+                <input type="text" class="form-control" name="OpcoesResposta[${index}].Texto" placeholder="Texto da opção" required />
+                <input type="number" class="form-control" style="max-width: 100px;" name="OpcoesResposta[${index}].ValorNumerico" placeholder="Valor" />
+                <button type="button" class="btn btn-outline-danger" onclick="removerOpcao(${index})">
+                    <i class="bi bi-trash"></i>
+                </button>
+            `;
+            
+            container.appendChild(div);
+            document.getElementById('opcoesCount').value = index + 1;
+        }
+
+        function removerOpcao(index) {
+            var element = document.getElementById('opcao-' + index);
+            if (element) {
+                element.remove();
+            }
+        }
+
+        // Inicializar
+        document.getElementById('tipoPergunta').addEventListener('change', toggleOpcoes);
+        document.getElementById('tipoGrafico').addEventListener('change', updatePreviewChart);
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleOpcoes();
+            updatePreviewChart();
+        });
+    </script>
+}

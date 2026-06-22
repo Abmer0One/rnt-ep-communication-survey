@@ -1,0 +1,114 @@
+@model RntSurvey.Application.DTOs.Inquerito.InqueritoCreateDto
+@{
+    ViewData["Title"] = "Novo Inquérito";
+    var areas = ViewBag.Areas as IEnumerable<RntSurvey.Application.DTOs.Area.AreaDto>;
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clipboard-plus me-2"></i>Novo Inquérito</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label asp-for="Titulo" class="form-label">Título *</label>
+                                    <input asp-for="Titulo" class="form-control" placeholder="Ex: Pesquisa de Satisfação 2024" />
+                                    <span asp-validation-for="Titulo" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label asp-for="AreaId" class="form-label">Área *</label>
+                                    <select asp-for="AreaId" class="form-select">
+                                        <option value="">Selecione...</option>
+                                        @if (areas != null)
+                                        {
+                                            @foreach (var area in areas)
+                                            {
+                                                <option value="@area.Id">@area.Nome</option>
+                                            }
+                                        }
+                                    </select>
+                                    <span asp-validation-for="AreaId" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Descricao" class="form-label">Descrição</label>
+                            <textarea asp-for="Descricao" class="form-control" rows="2" placeholder="Breve descrição do inquérito"></textarea>
+                            <span asp-validation-for="Descricao" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="DataInicio" class="form-label">Data Início *</label>
+                                    <input asp-for="DataInicio" class="form-control" type="date" />
+                                    <span asp-validation-for="DataInicio" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="DataFim" class="form-label">Data Fim *</label>
+                                    <input asp-for="DataFim" class="form-control" type="date" />
+                                    <span asp-validation-for="DataFim" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="mb-3">
+                            <label asp-for="TextoBoasVindas" class="form-label">Texto de Boas Vindas *</label>
+                            <textarea asp-for="TextoBoasVindas" class="form-control" rows="3" placeholder="Mensagem de boas vindas que será exibida ao aceder ao inquérito"></textarea>
+                            <span asp-validation-for="TextoBoasVindas" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TextoEnquadramento" class="form-label">Texto de Enquadramento *</label>
+                            <textarea asp-for="TextoEnquadramento" class="form-control" rows="4" placeholder="Explicação sobre o objetivo e contexto do inquérito"></textarea>
+                            <span asp-validation-for="TextoEnquadramento" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>Criar Inquérito
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Definir datas padrão
+        document.addEventListener('DOMContentLoaded', function() {
+            var hoje = new Date().toISOString().split('T')[0];
+            var dataFim = new Date();
+            dataFim.setMonth(dataFim.getMonth() + 1);
+            var dataFimStr = dataFim.toISOString().split('T')[0];
+            
+            if (!document.getElementById('DataInicio').value) {
+                document.getElementById('DataInicio').value = hoje;
+            }
+            if (!document.getElementById('DataFim').value) {
+                document.getElementById('DataFim').value = dataFimStr;
+            }
+        });
+    </script>
+}

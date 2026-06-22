@@ -1,0 +1,142 @@
+@model dynamic
+@using RntSurvey.Application.DTOs
+@{
+    ViewData["Title"] = "Download de Fichas por Área";
+    var inquerito = ViewBag.Inquerito as RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto;
+    var estatisticas = ViewBag.Estatisticas as List<EstatisticaFichasAreaDto>;
+}
+
+<div class="container-fluid">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/Inqueritos">Inquéritos</a></li>
+            <li class="breadcrumb-item"><a href="/Inqueritos/Details/@inquerito.Id">@inquerito.Titulo</a></li>
+            <li class="breadcrumb-item active">Download por Área</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-download me-2"></i>Download de Fichas por Área</h2>
+        <div>
+            <a href="/Fichas/Estatisticas/@inquerito.Id" class="btn btn-outline-info me-2">
+                <i class="bi bi-graph-up me-2"></i>Estatísticas
+            </a>
+            <a href="/Inqueritos/Details/@inquerito.Id" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Voltar
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["Sucesso"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["Erro"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        @foreach (var stats in estatisticas.Where(e => e.TotalFichasGeradas > 0))
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <span class="badge bg-secondary me-2">@stats.AreaCodigo</span>
+                            @stats.AreaNome
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center mb-3">
+                            <div class="col-4">
+                                <div class="text-muted small">Colaboradores</div>
+                                <div class="fs-4 fw-bold">@stats.TotalColaboradores</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-muted small">Fichas</div>
+                                <div class="fs-4 fw-bold text-primary">@stats.TotalFichasGeradas</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-muted small">Recebidas</div>
+                                <div class="fs-4 fw-bold @(stats.FichasRecebidas == stats.TotalColaboradores ? "text-success" : "text-warning")">
+                                    @stats.FichasRecebidas
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="progress mb-3" style="height: 8px;">
+                            @{
+                                var percentual = stats.TotalColaboradores > 0 
+                                    ? (int)(stats.FichasRecebidas * 100 / stats.TotalColaboradores) 
+                                    : 0;
+                            }
+                            <div class="progress-bar @(percentual >= 100 ? "bg-success" : "bg-primary")" 
+                                 role="progressbar" style="width: @percentual%">
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <small class="text-muted">@percentual% de resposta</small>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a href="/Fichas/DownloadPdfPorArea?inqueritoId=@inquerito.Id&areaId=@stats.AreaId" 
+                           class="btn btn-primary w-100">
+                            <i class="bi bi-file-earmark-pdf me-2"></i>Download PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!estatisticas.Any(e => e.TotalFichasGeradas > 0))
+    {
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle me-2"></i>
+            Nenhuma ficha foi gerada ainda. 
+            <a href="/Fichas/GerarPorArea/@inquerito.Id" class="alert-link">Gerar fichas agora</a>.
+        </div>
+    }
+
+    <!-- Resumo Geral -->
+    <div class="card mt-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Resumo Geral</h5>
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="text-muted">Total de Colaboradores</div>
+                    <div class="fs-2 fw-bold">@estatisticas.Sum(e => e.TotalColaboradores)</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted">Total de Fichas Geradas</div>
+                    <div class="fs-2 fw-bold text-primary">@estatisticas.Sum(e => e.TotalFichasGeradas)</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted">Fichas Recebidas</div>
+                    <div class="fs-2 fw-bold text-success">@estatisticas.Sum(e => e.FichasRecebidas)</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted">Taxa de Participação</div>
+                    <div class="fs-2 fw-bold text-info">
+                        @{
+                            var totalColab = estatisticas.Sum(e => e.TotalColaboradores);
+                            var totalRec = estatisticas.Sum(e => e.FichasRecebidas);
+                            var taxaGeral = totalColab > 0 ? (totalRec * 100 / totalColab) : 0;
+                        }
+                        @taxaGeral%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

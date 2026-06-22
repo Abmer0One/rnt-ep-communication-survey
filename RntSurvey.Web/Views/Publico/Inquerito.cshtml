@@ -1,0 +1,186 @@
+@model RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto
+@using RntSurvey.Application.DTOs.GrupoQuestoes
+@using RntSurvey.Application.DTOs.Questao
+@{
+    ViewData["Title"] = "Inquérito";
+    Layout = "_LayoutPublico";
+    int questaoNum = 1;
+
+    // Função para obter itens ordenados (indicadores e questões independentes misturados)
+    List<(int Ordem, bool IsIndicador, GrupoQuestoesDto? Grupo, QuestaoDto? Questao)> ObterItensOrdenados()
+    {
+        var itens = new List<(int Ordem, bool IsIndicador, GrupoQuestoesDto? Grupo, QuestaoDto? Questao)>();
+        
+        if (Model.GruposIndicadores != null)
+        {
+            foreach (var grupo in Model.GruposIndicadores)
+            {
+                itens.Add((grupo.Ordem, true, grupo, null));
+            }
+        }
+        
+        if (Model.Questoes != null)
+        {
+            foreach (var questao in Model.Questoes.Where(q => q.GrupoQuestoesId == null))
+            {
+                var ordem = questao.OrdemGlobal ?? (questao.Ordem + 1000);
+                itens.Add((ordem, false, null, questao));
+            }
+        }
+        
+        return itens.OrderBy(i => i.Ordem).ToList();
+    }
+}
+
+<div class="public-survey-container">
+    <div class="text-center mb-4">
+        <i class="bi bi-clipboard-check display-4 text-primary"></i>
+        <h2 class="mt-3">@Model.Titulo</h2>
+    </div>
+
+    <form asp-action="Inquerito" method="post" id="inqueritoForm">
+        <input type="hidden" name="TokenInquerito" value="@ViewBag.Token" />
+        <input type="hidden" name="Fingerprint" id="fingerprintField" />
+
+        @if (Model.TemIndicadores && Model.GruposIndicadores.Any())
+        {
+            // Renderizar indicadores e questões independentes na ordem correta
+            @foreach (var item in ObterItensOrdenados())
+            {
+                @if (item.IsIndicador && item.Grupo != null)
+                {
+                    var grupo = item.Grupo;
+                    <div class="card mb-4 border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>@grupo.IndicadorNome</h5>
+                        </div>
+                        <div class="card-body">
+                            @foreach (var questao in grupo.Questoes.OrderBy(q => q.Ordem))
+                            {
+                                @await Html.PartialAsync("_QuestaoPartial", (questao, questaoNum, "grupo"))
+                                questaoNum++;
+                            }
+                        </div>
+                    </div>
+                }
+                else if (item.Questao != null)
+                {
+                    var questao = item.Questao;
+                    @await Html.PartialAsync("_QuestaoPartial", (questao, questaoNum, "independente"))
+                    questaoNum++;
+                }
+            }
+        }
+        else if (Model.Questoes.Any())
+        {
+            // Inquérito sem indicadores - mostrar todas as questões sequencialmente
+            @foreach (var questao in Model.Questoes.OrderBy(q => q.Ordem))
+            {
+                @await Html.PartialAsync("_QuestaoPartial", (questao, questaoNum, "normal"))
+                questaoNum++;
+            }
+        }
+        else
+        {
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle me-2"></i>
+                Este inquérito ainda não tem questões configuradas.
+            </div>
+        }
+
+        <div class="d-flex justify-content-between mt-4">
+            <a href="/survey/@ViewBag.Token/enquadramento" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-arrow-left me-2"></i>Voltar
+            </a>
+            <button type="submit" class="btn btn-primary btn-lg" @(Model.Questoes.Any() ? "" : "disabled")>
+                <i class="bi bi-check-lg me-2"></i>Submeter Respostas
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Carregar ou gerar fingerprint ao carregar a página
+        document.addEventListener('DOMContentLoaded', async function() {
+            var fingerprint = sessionStorage.getItem('surveyFingerprint');
+            
+            // Se não existe no sessionStorage, gerar novo
+            if (!fingerprint && typeof FingerprintJS !== 'undefined') {
+                try {
+                    const fp = await FingerprintJS.load();
+                    const result = await fp.get();
+                    fingerprint = result.visitorId;
+                    sessionStorage.setItem('surveyFingerprint', fingerprint);
+                } catch (err) {
+                    console.error('Erro ao gerar fingerprint:', err);
+                }
+            }
+            
+            if (fingerprint) {
+                document.getElementById('fingerprintField').value = fingerprint;
+            }
+        });
+
+        // Atualizar valor numérico para escalas de avaliação
+        document.querySelectorAll('.escala-avaliacao').forEach(function(input) {
+            input.addEventListener('change', function() {
+                var valor = this.getAttribute('data-valor');
+                var questaoId = this.id.split('_')[0].replace('q', '');
+                var hiddenField = document.getElementById('valorNumerico_' + questaoId);
+                if (hiddenField) {
+                    hiddenField.value = valor;
+                }
+            });
+        });
+
+        // Validação do formulário
+        document.getElementById('inqueritoForm').addEventListener('submit', function(e) {
+            var isValid = true;
+            
+            // Verificar campos obrigatórios
+            document.querySelectorAll('[required]').forEach(function(input) {
+                if (input.type === 'radio') {
+                    var name = input.name;
+                    var checked = document.querySelector('input[name="' + name + '"]:checked');
+                    if (!checked) {
+                        isValid = false;
+                        // Destacar grupo
+                        var container = input.closest('.card-body');
+                        if (container) {
+                            container.classList.add('border', 'border-danger');
+                        }
+                    }
+                } else if (!input.value.trim()) {
+                    isValid = false;
+                    input.classList.add('is-invalid');
+                }
+            });
+            
+            if (!isValid) {
+                e.preventDefault();
+                alert('Por favor, responda a todas as questões obrigatórias.');
+                return;
+            }
+            
+            // Garantir que o fingerprint está preenchido antes de submeter
+            var fingerprintField = document.getElementById('fingerprintField');
+            if (!fingerprintField.value) {
+                var fingerprint = sessionStorage.getItem('surveyFingerprint');
+                if (fingerprint) {
+                    fingerprintField.value = fingerprint;
+                }
+            }
+        });
+        
+        // Remover destaque ao selecionar
+        document.querySelectorAll('input[type="radio"]').forEach(function(input) {
+            input.addEventListener('change', function() {
+                var container = this.closest('.card-body');
+                if (container) {
+                    container.classList.remove('border', 'border-danger');
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,501 @@
+@model IEnumerable<RntSurvey.Application.DTOs.Resposta.ResultadoQuestaoDto>
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Resultados";
+    var inquerito = ViewBag.Inquerito as RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto;
+    var totalRespostas = ViewBag.TotalRespostas as int? ?? 0;
+    var resultadosIndicadores = ViewBag.ResultadosIndicadores as List<RntSurvey.Application.DTOs.Indicador.IndicadorResultadoDto>;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="bi bi-bar-chart me-2"></i>Resultados</h2>
+            <p class="text-muted mb-0">@inquerito?.Titulo</p>
+        </div>
+        <div>
+            <a asp-action="Respostas" asp-route-id="@inquerito?.Id" class="btn btn-outline-secondary">
+                <i class="bi bi-list-ul me-1"></i>Ver Respostas
+            </a>
+            <a asp-action="Export" asp-route-id="@inquerito?.Id" asp-route-tipo="resultados" class="btn btn-outline-success">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF
+            </a>
+            <a asp-action="Index" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left me-1"></i>Voltar
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-people-fill fs-1"></i>
+                    <h3 class="mt-2">@totalRespostas</h3>
+                    <small>Total de Respostas</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-question-circle-fill fs-1"></i>
+                    <h3 class="mt-2">@Model.Count()</h3>
+                    <small>Questões</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-calendar-check fs-1"></i>
+                    <h3 class="mt-2">@inquerito?.DataInicio.ToString("dd/MM")</h3>
+                    <small>Data Início</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <i class="bi bi-calendar-x fs-1"></i>
+                    <h3 class="mt-2">@inquerito?.DataFim.ToString("dd/MM")</h3>
+                    <small>Data Fim</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Gráficos de Indicadores *@
+    @if (resultadosIndicadores != null && resultadosIndicadores.Any())
+    {
+        @* Resumo Geral dos Indicadores *@
+        @if (resultadosIndicadores != null && resultadosIndicadores.Any())
+        {
+            var totalQuestoesIndicadores = resultadosIndicadores.Sum(i => i.Questoes.Count);
+            var totalRespostasIndicadores = resultadosIndicadores.Sum(i => i.TotalRespostas);
+            
+            // Agrupar todas as opções de todas as questões de todos os indicadores
+            var todasOpcoesAgrupadas = resultadosIndicadores
+                .SelectMany(i => i.Questoes)
+                .SelectMany(q => q.Opcoes)
+                .GroupBy(o => o.OpcaoTexto)
+                .Select(g => new
+                {
+                    OpcaoNome = g.Key,
+                    TotalQuantidade = g.Sum(o => o.Quantidade)
+                })
+                .OrderByDescending(o => o.TotalQuantidade)
+                .ToList();
+            
+            var totalGeral = todasOpcoesAgrupadas.Sum(o => o.TotalQuantidade);
+            
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-bar-chart-fill me-2"></i>Resumo Geral dos Indicadores</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <strong>Total de Questões:</strong> @totalQuestoesIndicadores
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Total de Respostas:</strong> @totalRespostasIndicadores
+                                </div>
+                            </div>
+                            <hr>
+                            <h6 class="mb-3"><strong>Distribuição das Respostas:</strong></h6>
+                            <div class="row">
+                                @foreach (var opcao in todasOpcoesAgrupadas)
+                                {
+                                    var percentual = totalGeral > 0 ? (double)opcao.TotalQuantidade / totalGeral * 100 : 0;
+                                    <div class="col-md-4 mb-3">
+                                        <div class="card h-100 border-0 bg-light">
+                                            <div class="card-body text-center">
+                                                <h5 class="text-primary mb-2">@opcao.OpcaoNome</h5>
+                                                <h3 class="mb-1">@opcao.TotalQuantidade</h3>
+                                                <small class="text-muted">respostas</small>
+                                                <h4 class="text-success mt-2 mb-0">@percentual.ToString("F1")%</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Resultados por Indicador</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            @foreach (var indicador in resultadosIndicadores)
+                            {
+                                <div class="col-md-4 mb-4">
+                                    <div class="card h-100">
+                                        <div class="card-header py-2">
+                                            <h6 class="mb-0" style="font-size: 0.9rem;">@indicador.IndicadorNome</h6>
+                                        </div>
+                                        <div class="card-body py-2">
+                                            <canvas id="indicador-chart-@indicador.IndicadorId" height="180"></canvas>
+                                        </div>
+                                        <div class="card-footer text-muted py-2">
+                                            <small style="font-size: 0.75rem;">@indicador.Questoes.Count questões | @indicador.TotalRespostas respostas</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        int questaoNum = 1;
+        var totalRespostasInquerito = Model.Max(r => r.TotalRespostas);
+        foreach (var resultado in Model)
+        {
+            var percentualParticipacao = totalRespostasInquerito > 0 ? (decimal)resultado.TotalRespostas / totalRespostasInquerito * 100 : 0;
+            
+            <div class="card mb-3">
+                <div class="card-header py-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0" style="font-size: 0.95rem;">
+                            <span class="badge bg-secondary me-2" style="font-size: 0.75rem;">@questaoNum</span>
+                            @resultado.QuestaoTexto
+                        </h6>
+                        <span class="badge bg-info" style="font-size: 0.75rem;">@resultado.TotalRespostas respostas</span>
+                    </div>
+                </div>
+                <div class="card-body py-2">
+                    @if (resultado.ResumoOpcoes.Any())
+                    {
+                        <div class="row align-items-center">
+                            <div class="col-md-7">
+                                <canvas id="chart-@resultado.QuestaoId" height="180"></canvas>
+                            </div>
+                            <div class="col-md-5">
+                                <table class="table table-sm" style="font-size: 0.85rem;">
+                                    <thead>
+                                        <tr>
+                                            <th>Opção</th>
+                                            <th>Quant.</th>
+                                            <th>%</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var opcao in resultado.ResumoOpcoes.OrderByDescending(o => o.Quantidade))
+                                        {
+                                            <tr>
+                                                <td>@opcao.OpcaoTexto</td>
+                                                <td>@opcao.Quantidade</td>
+                                                <td>
+                                                    <div class="progress" style="height: 18px;">
+                                                        <div class="progress-bar" role="progressbar" style="width: @opcao.Percentagem%;" aria-valuenow="@opcao.Percentagem" aria-valuemin="0" aria-valuemax="100">
+                                                            @opcao.Percentagem.ToString("F0")%
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                    else if (resultado.RespostasTexto != null && resultado.RespostasTexto.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 70%">Resposta</th>
+                                        <th style="width: 30%">Data</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var resposta in resultado.RespostasTexto.OrderByDescending(r => r.DataResposta))
+                                    {
+                                        <tr>
+                                            <td>@resposta.Texto</td>
+                                            <td>@resposta.DataResposta.ToString("dd/MM/yyyy HH:mm")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">Sem respostas registadas.</p>
+                    }
+                </div>
+            </div>
+            questaoNum++;
+        }
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-bar-chart fs-1 text-muted"></i>
+            <h5 class="mt-3 text-muted">Sem resultados disponíveis</h5>
+            <p class="text-muted">Ainda não existem respostas para este inquérito.</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Verificar se Chart.js carregou
+        if (typeof Chart === 'undefined') {
+            console.error('Chart.js NAO carregado!');
+            alert('Erro: Chart.js não foi carregado. Verifique sua conexão com a internet.');
+        } else {
+            console.log('Chart.js carregado com sucesso!');
+        }
+
+        // Estilo para limitar tamanho dos gráficos
+        var style = document.createElement('style');
+        style.textContent = `
+            canvas[id^="chart-"] {
+                max-height: 180px !important;
+                max-width: 100% !important;
+            }
+            canvas[id^="indicador-chart-"] {
+                max-height: 180px !important;
+                max-width: 100% !important;
+            }
+        `;
+        document.head.appendChild(style);
+
+        function adjustColor(color, amount) {
+            var hex = color.replace('#', '');
+            var num = parseInt(hex, 16);
+            var r = Math.min(255, Math.max(0, (num >> 16) + amount));
+            var g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+            var b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+            return '#' + (0x1000000 + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+        function createChart(config) {
+            var ctx = document.getElementById('chart-' + config.questaoId).getContext('2d');
+            
+            var chartType = 'pie';
+            if (config.tipoGrafico === 1) chartType = 'pie';
+            else if (config.tipoGrafico === 2) chartType = 'bar';
+            else if (config.tipoGrafico === 3) chartType = 'line';
+            else if (config.tipoGrafico === 4) chartType = 'doughnut';
+            else if (config.tipoGrafico === 5) chartType = 'radar';
+            
+            var cores = [];
+            for (var i = 0; i < config.opcoesCount; i++) {
+                if (i % 2 === 0) {
+                    cores.push(adjustColor(config.corPrimaria, (i / 2) * 30));
+                } else {
+                    cores.push(adjustColor(config.corSecundaria, (Math.floor(i / 2)) * 30));
+                }
+            }
+            
+            var options = {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            };
+            
+            if (chartType === 'bar' || chartType === 'line') {
+                options.scales = { y: { beginAtZero: true } };
+            }
+            
+            new Chart(ctx, {
+                type: chartType,
+                data: {
+                    labels: config.labels,
+                    datasets: [{
+                        data: config.data,
+                        backgroundColor: cores,
+                        borderWidth: 1
+                    }]
+                },
+                options: options
+            });
+        }
+
+        @* Dados para gráficos serão injetados no final do script *@
+
+        function createIndicadorChart(config) {
+            console.log('createIndicadorChart chamada:', config);
+            
+            var canvasId = 'indicador-chart-' + config.indicadorId;
+            var canvasElement = document.getElementById(canvasId);
+            
+            if (!canvasElement) {
+                console.error('Canvas nao encontrado:', canvasId);
+                return;
+            }
+            
+            console.log('Canvas encontrado:', canvasId);
+            
+            var ctx = canvasElement.getContext('2d');
+            
+            var chartType = 'bar';
+            if (config.tipoGrafico === 1) chartType = 'pie';
+            else if (config.tipoGrafico === 2) chartType = 'bar';
+            else if (config.tipoGrafico === 3) chartType = 'line';
+            else if (config.tipoGrafico === 4) chartType = 'doughnut';
+            else if (config.tipoGrafico === 5) chartType = 'radar';
+            
+            console.log('Tipo do grafico:', chartType, '(codigo:', config.tipoGrafico, ')');
+            console.log('Labels:', config.labels);
+            console.log('Data:', config.data);
+            
+            var cores = [];
+            for (var i = 0; i < config.labels.length; i++) {
+                if (i % 2 === 0) {
+                    cores.push(adjustColor(config.corPrimaria, (i / 2) * 30));
+                } else {
+                    cores.push(adjustColor(config.corSecundaria, (Math.floor(i / 2)) * 30));
+                }
+            }
+            
+            var options = {
+                responsive: true,
+                plugins: { 
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                var label = context.label || '';
+                                var value = context.parsed.y !== undefined ? context.parsed.y : context.parsed;
+                                return label + ': ' + value.toFixed(1) + '%';
+                            }
+                        }
+                    }
+                }
+            };
+            
+            if (chartType === 'bar' || chartType === 'line' || chartType === 'radar') {
+                options.scales = { 
+                    y: { 
+                        beginAtZero: true, 
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    } 
+                };
+            }
+            
+            try {
+                new Chart(ctx, {
+                    type: chartType,
+                    data: {
+                        labels: config.labels,
+                        datasets: [{
+                            label: 'Percentagem (%)',
+                            data: config.data,
+                            backgroundColor: cores,
+                            borderColor: config.corPrimaria,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: options
+                });
+                console.log('Grafico criado com sucesso para:', config.indicadorId);
+            } catch (error) {
+                console.error('Erro ao criar grafico:', error);
+            }
+        }
+        
+        // Criar gráficos quando a página carregar
+        window.onload = function() {
+            console.log('=== INICIANDO CRIAÇÃO DE GRÁFICOS ===');
+            console.log('Chart.js disponível:', typeof Chart !== 'undefined');
+            
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js não está carregado!');
+                return;
+            }
+            
+            // Criar gráficos das questões
+            if (window.questaoChartsData && window.questaoChartsData.length > 0) {
+                console.log('Criando', window.questaoChartsData.length, 'gráficos de questões');
+                window.questaoChartsData.forEach(function(config) {
+                    try {
+                        createChart(config);
+                        console.log('Gráfico da questão', config.questaoId, 'criado com sucesso');
+                    } catch (error) {
+                        console.error('Erro ao criar gráfico da questão', config.questaoId, ':', error);
+                    }
+                });
+            }
+            
+            // Criar gráficos dos indicadores
+            if (window.indicadorChartsData && window.indicadorChartsData.length > 0) {
+                console.log('Criando', window.indicadorChartsData.length, 'gráficos de indicadores');
+                window.indicadorChartsData.forEach(function(config) {
+                    try {
+                        createIndicadorChart(config);
+                        console.log('Gráfico do indicador', config.indicadorId, 'criado com sucesso');
+                    } catch (error) {
+                        console.error('Erro ao criar gráfico do indicador', config.indicadorId, ':', error);
+                    }
+                });
+            }
+            
+            console.log('=== FINALIZADO ===');
+        };
+        
+        // Injetar dados dos indicadores
+        @if (resultadosIndicadores != null && resultadosIndicadores.Any())
+        {
+            <text>
+            window.indicadorChartsData = [];
+            @foreach (var indicador in resultadosIndicadores.Where(i => i.DadosGrafico.Any()))
+            {
+                var config = JsonSerializer.Serialize(new {
+                    indicadorId = indicador.IndicadorId,
+                    tipoGrafico = indicador.TipoGrafico,
+                    corPrimaria = indicador.CorPrimaria,
+                    corSecundaria = indicador.CorSecundaria,
+                    labels = indicador.DadosGrafico.Select(d => d.Label).ToList(),
+                    data = indicador.DadosGrafico.Select(d => (double)d.Valor).ToList()
+                });
+                @:window.indicadorChartsData.push(@Html.Raw(config));
+            }
+            </text>
+        }
+        
+        // Injetar dados das questões
+        @if (Model != null && Model.Any())
+        {
+            <text>
+            window.questaoChartsData = [];
+            @foreach (var resultado in Model.Where(r => r.ResumoOpcoes.Any()))
+            {
+                var chartConfig = JsonSerializer.Serialize(new {
+                    questaoId = resultado.QuestaoId,
+                    tipoGrafico = resultado.TipoGrafico,
+                    corPrimaria = resultado.CorPrimaria,
+                    corSecundaria = resultado.CorSecundaria,
+                    opcoesCount = resultado.ResumoOpcoes.Count,
+                    labels = resultado.ResumoOpcoes.Select(o => o.OpcaoTexto).ToList(),
+                    data = resultado.ResumoOpcoes.Select(o => o.Quantidade).ToList()
+                });
+                @:window.questaoChartsData.push(@Html.Raw(chartConfig));
+            }
+            </text>
+        }
+    </script>
+}

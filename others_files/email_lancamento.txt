@@ -1,0 +1,66 @@
+Assunto: Plataforma de Inquérito RNT-EP - Disponível para Acesso
+
+Caros Gestores,
+
+É com satisfação que informamos que a Plataforma de Inquérito RNT-EP está agora disponível e operacional.
+
+═══════════════════════════════════════════════════════════════
+
+📍 LINK DE ACESSO
+
+http://[IP_OU_NOME_DO_SERVIDOR]
+
+═══════════════════════════════════════════════════════════════
+
+🔐 CREDENCIAIS DE ACESSO
+
+Utilizem as suas credenciais de rede (Active Directory):
+- Utilizador: [o seu utilizador de rede]
+- Palavra-passe: [a sua palavra-passe de rede]
+
+═══════════════════════════════════════════════════════════════
+
+⚠️ INFORMAÇÕES IMPORTANTES
+
+1. NÍVEL DE ACESSO
+   Como gestores, têm acesso às seguintes funcionalidades:
+   • Criar e gerir inquéritos da vossa área
+   • Configurar questões e indicadores
+   • Consultar resultados e estatísticas
+   • Exportar relatórios em PDF
+   • Gerar fichas físicas para inquéritos presenciais
+
+2. SUPORTE TÉCNICO
+   Em caso de dúvidas ou problemas técnicos, contactem:
+   • Email: [email de suporte]
+   • Telefone: [número de suporte]
+
+3. DOCUMENTAÇÃO
+   O manual de utilização está disponível na plataforma, 
+   no menu "Ajuda" após o login.
+
+═══════════════════════════════════════════════════════════════
+
+🎯 PRÓXIMOS PASSOS
+
+1. Acedam à plataforma e validem o vosso acesso
+2. Revisem a documentação disponível
+3. Criem um inquérito de teste para familiarização
+
+═══════════════════════════════════════════════════════════════
+
+Agradecemos a vossa colaboração no lançamento desta ferramenta 
+que visa melhorar o processo de recolha de feedback e avaliação 
+na RNT-EP.
+
+Com os melhores cumprimentos,
+
+[O seu nome]
+[O seu cargo]
+RNT-EP
+
+═══════════════════════════════════════════════════════════════
+
+NOTA: Este email é confidencial e destinado exclusivamente 
+aos gestores da plataforma. Não partilhem as credenciais de 
+acesso com terceiros.

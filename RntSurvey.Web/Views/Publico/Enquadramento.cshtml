@@ -1,0 +1,28 @@
+@model RntSurvey.Application.DTOs.Inquerito.InqueritoDetailDto
+@{
+    ViewData["Title"] = "Enquadramento";
+    Layout = "_LayoutPublico";
+}
+
+<div class="public-survey-container">
+    <div class="text-center mb-5">
+        <h1 class="mt-4">Enquadramento</h1>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body p-5">
+            <div class="enquadramento-text">
+                @Html.Raw(Model.TextoEnquadramento?.Replace("\n", "<br/>"))
+            </div>
+
+            <div class="mt-5 d-flex justify-content-between">
+                <a href="/survey/@ViewBag.Token" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Voltar
+                </a>
+                <a href="/survey/@ViewBag.Token/inquérito" class="btn btn-primary">
+                    <i class="bi bi-clipboard-check me-2"></i>Iniciar Inquérito
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

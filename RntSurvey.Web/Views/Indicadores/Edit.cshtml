@@ -1,0 +1,114 @@
+@model RntSurvey.Application.DTOs.Indicador.IndicadorUpdateDto
+@{
+    ViewData["Title"] = "Editar Indicador";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-pencil me-2"></i>Editar Indicador</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit">
+                        <input type="hidden" asp-for="Id" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Nome" class="form-label">Nome *</label>
+                            <input asp-for="Nome" class="form-control" />
+                            <span asp-validation-for="Nome" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Descricao" class="form-label">Descrição</label>
+                            <textarea asp-for="Descricao" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Descricao" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="FormulaCalculo" class="form-label">Fórmula de Cálculo</label>
+                            <input asp-for="FormulaCalculo" class="form-control" />
+                            <span asp-validation-for="FormulaCalculo" class="text-danger"></span>
+                            <small class="text-muted">Fórmula opcional para cálculo automático do indicador nos resultados.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input asp-for="Ativo" class="form-check-input" />
+                                <label asp-for="Ativo" class="form-check-label">Indicador Ativo</label>
+                            </div>
+                        </div>
+
+                        <hr />
+                        <h6 class="mb-3"><i class="bi bi-bar-chart me-2"></i>Configuração do Gráfico</h6>
+
+                        <div class="mb-3">
+                            <label asp-for="TipoGrafico" class="form-label">Tipo de Gráfico</label>
+                            <select asp-for="TipoGrafico" class="form-select" id="tipoGrafico">
+                                @foreach (var tipo in ViewBag.TiposGrafico as IEnumerable<dynamic>)
+                                {
+                                    <option value="@tipo.Value">@tipo.Text</option>
+                                }
+                            </select>
+                            <small class="text-muted">Como os resultados deste indicador serão exibidos</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="CorPrimaria" class="form-label">Cor Primária</label>
+                                    <div class="input-group">
+                                        <input type="color" class="form-control form-control-color" id="corPrimariaPicker" value="@Model.CorPrimaria" style="max-width: 50px;" />
+                                        <input asp-for="CorPrimaria" class="form-control" id="corPrimariaInput" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="CorSecundaria" class="form-label">Cor Secundária</label>
+                                    <div class="input-group">
+                                        <input type="color" class="form-control form-control-color" id="corSecundariaPicker" value="@Model.CorSecundaria" style="max-width: 50px;" />
+                                        <input asp-for="CorSecundaria" class="form-control" id="corSecundariaInput" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>Guardar Alterações
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Sincronizar color pickers com inputs
+        document.getElementById('corPrimariaPicker').addEventListener('input', function() {
+            document.getElementById('corPrimariaInput').value = this.value;
+        });
+
+        document.getElementById('corSecundariaPicker').addEventListener('input', function() {
+            document.getElementById('corSecundariaInput').value = this.value;
+        });
+
+        document.getElementById('corPrimariaInput').addEventListener('input', function() {
+            document.getElementById('corPrimariaPicker').value = this.value;
+        });
+
+        document.getElementById('corSecundariaInput').addEventListener('input', function() {
+            document.getElementById('corSecundariaPicker').value = this.value;
+        });
+    </script>
+}
